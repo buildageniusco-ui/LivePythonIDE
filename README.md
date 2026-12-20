@@ -1,6 +1,6 @@
 # Live Python IDE • Build A Genius
 
-A browser-based collaborative Python editor for phones, tablets and computers. The workspace starts empty: open local Python files or create a file. Create a private room and share its invite link for live code editing. Participants can run programs independently and download individual files or a project ZIP.
+A browser-based collaborative Python editor for phones, tablets and computers. The workspace starts empty: open local Python files or create a file. Create a private room and share its invite link for live code editing. In a live room either participant can run a program; both see the same terminal output, can answer interactive input prompts, and can request Stop. Only one browser executes the room’s program at a time. Both can download individual files or a project ZIP. Solo workspaces remain independent.
 
 ## Hosting
 
@@ -20,8 +20,9 @@ The GitHub frontend connects to that hosted IDE's existing room API; both fronte
 - `.nojekyll`: serves the project as plain static assets.
 - `backend/worker.js`: room API source for optional separate hosting.
 - `backend/migrations/0000_rooms.sql`: D1 room/file/participant database schema.
-- `backend/wrangler.toml`: example worker configuration. Replace the placeholder D1 database ID with your own if deploying a separate backend; apply the migration and update `API_BASE` in `index.html`.
+- `backend/migrations/0001_shared_terminal.sql`: adds shared terminal execution, prompt/input and stop state.
+- `backend/wrangler.toml`: example worker configuration. Replace the placeholder D1 database ID with your own if deploying a separate backend; apply both migrations in sequence and update `API_BASE` in `index.html`.
 
 No lesson files are preloaded. No room access tokens, passwords or server credentials are included. Room links grant access to the shared code, so share them only with intended participants.
 
-Python runs in each browser, requiring internet access to load the runtime initially. Tkinter support covers the limited widget set used in the original chatbot exercise rather than the full desktop library.
+Python runs in each browser, requiring internet access to load the runtime initially. Tkinter support covers the limited widget set used in the original chatbot exercise rather than the full desktop library. GUI previews remain on the device running the program; terminal text is shared.

@@ -3,7 +3,56 @@ const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers
 const validPath=p=>typeof p==='string' && p.length<=140 && /^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md)$/i.test(p);
 const validContent=s=>typeof s==='string' && s.length<=125000;
 const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');
-async function getState(db,id){const files=(await db.prepare('SELECT path,content,revision FROM files WHERE room=? ORDER BY path').bind(id).all()).results; const members=(await db.prepare('SELECT client,name,active_file,seen FROM members WHERE room=? AND seen>? ORDER BY seen DESC LIMIT 10').bind(id,Date.now()-22000).all()).results;return {files,members};}
+async function getState(db,id){const files=(await db.prepare('SELECT path,content,revision FROM files WHERE room=? ORDER BY path').bind(id).all()).results; const members=(await db.prepare('SELECT client,name,active_file,seen FROM members WHERE room=? AND seen>? ORDER BY seen DESC LIMIT 10').bind(id,Date.now()-22000).all()).results;return {files,members,terminal:await terminalState(db,id)};}
+const terminalPhases=new Set(['starting','running','waiting','gui','finished','error','stopped']);
+const runningPhases="('starting','running','waiting','gui')";
+const isClient=s=>typeof s==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(s);
+async function terminalState(db,id){
+ const now=Date.now();
+ // Expired execution leases are never allowed to block a new lesson.
+ let t=await db.prepare('SELECT * FROM room_terminals WHERE room=?').bind(id).first();
+ if(t&&['starting','running','waiting','gui'].includes(t.phase)&&t.lease_until<now){
+  await db.prepare("UPDATE room_terminals SET phase='stopped',status='Runner disconnected',answer=NULL,stop_requested=0,revision=revision+1 WHERE room=? AND run_id=? AND lease_until<? AND phase IN "+runningPhases).bind(id,t.run_id,now).run();
+  t=await db.prepare('SELECT * FROM room_terminals WHERE room=?').bind(id).first();
+ }
+ if(!t)return null;
+ let output=[];try{output=JSON.parse(t.output)}catch{}
+ return {run_id:t.run_id,owner:t.owner,owner_name:t.owner_name,path:t.path,phase:t.phase,status:t.status,output,prompt:t.prompt,answer:t.answer,stop_requested:t.stop_requested,clear_requested:t.clear_requested,revision:t.revision};
+}
+async function terminalRoute(db,id,path,b){
+ const now=Date.now(), lease=now+30000;
+ const result=async(status=200,error)=>reply({terminal:await terminalState(db,id),...(error?{error}:{})},status);
+ if(path==='/api/terminal/start'){
+  if(!isClient(b.client)||!isClient(b.run_id)||!validPath(b.path)||!b.path.toLowerCase().endsWith('.py')||typeof b.name!=='string'||b.name.length>40)return reply({error:'Invalid terminal request'},400);
+  const current=await terminalState(db,id);
+  if(current?.run_id===b.run_id&&current.owner===b.client&&['starting','running','waiting','gui'].includes(current.phase))return result();
+  const r=await db.prepare("INSERT INTO room_terminals(room,run_id,owner,owner_name,path,phase,status,output,prompt,answer,stop_requested,clear_requested,revision,lease_until) VALUES(?,?,?,?,?,'starting','Starting Python…','[]',0,NULL,0,0,1,?) ON CONFLICT(room) DO UPDATE SET run_id=excluded.run_id,owner=excluded.owner,owner_name=excluded.owner_name,path=excluded.path,phase=excluded.phase,status=excluded.status,output='[]',prompt=0,answer=NULL,stop_requested=0,clear_requested=0,revision=room_terminals.revision+1,lease_until=excluded.lease_until WHERE room_terminals.phase NOT IN "+runningPhases+" OR room_terminals.lease_until<?").bind(id,b.run_id,b.client,b.name.trim()||'Partner',b.path,lease,now).run();
+  return r.meta.changes?result():result(409,'A Python program is already running in this room.');
+ }
+ if(!isClient(b.run_id))return reply({error:'Invalid run ID'},400);
+ if(path==='/api/terminal/update'){
+  if(!isClient(b.client)||!terminalPhases.has(b.phase)||typeof b.status!=='string'||b.status.length>200||!Number.isSafeInteger(b.prompt)||b.prompt<0||!Array.isArray(b.output)||b.output.length>500||b.output.some(x=>!x||typeof x.text!=='string'||!['out','err','input','system'].includes(x.kind)))return reply({error:'Invalid terminal update'},400);
+  const encoded=JSON.stringify(b.output);if(encoded.length>120000)return reply({error:'Terminal output too large'},413);
+  // Preserve an answer that arrived while the runner was publishing the same prompt.
+  const r=await db.prepare("UPDATE room_terminals SET phase=?,status=?,output=?,answer=CASE WHEN ?='waiting' AND prompt=? THEN answer ELSE NULL END,prompt=?,stop_requested=CASE WHEN ? IN "+runningPhases+" THEN stop_requested ELSE 0 END,revision=revision+1,lease_until=? WHERE room=? AND run_id=? AND owner=? AND phase IN "+runningPhases+" AND lease_until>=? AND prompt<=?").bind(b.phase,b.status,encoded,b.phase,b.prompt,b.prompt,b.phase,lease,id,b.run_id,b.client,now,b.prompt).run();
+  return r.meta.changes?result():result(409,'The shared execution has ended or moved to another device.');
+ }
+ if(path==='/api/terminal/input'){
+  if(!Number.isSafeInteger(b.prompt)||b.prompt<1||typeof b.text!=='string'||new TextEncoder().encode(b.text).length>65536)return reply({error:'Invalid terminal input'},400);
+  const r=await db.prepare("UPDATE room_terminals SET answer=?,revision=revision+1 WHERE room=? AND run_id=? AND phase='waiting' AND prompt=? AND answer IS NULL AND lease_until>=?").bind(b.text,id,b.run_id,b.prompt,now).run();
+  return r.meta.changes?result():result(409,'That prompt has already been answered or closed.');
+ }
+ if(path==='/api/terminal/stop'){
+  const r=await db.prepare("UPDATE room_terminals SET stop_requested=1,revision=revision+1 WHERE room=? AND run_id=? AND phase IN "+runningPhases+" AND lease_until>=?").bind(id,b.run_id,now).run();
+  return r.meta.changes?result():result(409,'The program has already ended.');
+ }
+ if(path==='/api/terminal/clear'){
+  const r=await db.prepare("UPDATE room_terminals SET clear_requested=clear_requested+1,output=CASE WHEN phase IN "+runningPhases+" THEN output ELSE '[]' END,revision=revision+1 WHERE room=? AND run_id=?").bind(id,b.run_id).run();
+  return r.meta.changes?result():result(409,'No shared terminal to clear.');
+ }
+ return reply({error:'Not found'},404);
+}
+
 const githubOrigin='https://buildageniusco-ui.github.io';
 async function handle(req,env){
  const u=new URL(req.url); const path=u.pathname;
@@ -20,6 +69,7 @@ async function handle(req,env){
  }
  const id=(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!/^[a-f0-9]{48}$/.test(id))return reply({error:'Invalid room invite'},401);
  if(!await db.prepare('SELECT id FROM rooms WHERE id=?').bind(id).first())return reply({error:'Room not found'},404);
+ if(path.startsWith('/api/terminal/'))return await terminalRoute(db,id,path,b);
  if(path==='/api/state'){
   if(typeof b.client==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(b.client)&&typeof b.name==='string'&&b.name.length<=40&&typeof b.active==='string'&&b.active.length<=140&&b.heartbeat){
     await db.prepare('INSERT INTO members VALUES (?,?,?,?,?) ON CONFLICT(room,client) DO UPDATE SET name=excluded.name,active_file=excluded.active_file,seen=excluded.seen').bind(id,b.client,b.name.trim()||'Partner',b.active,Date.now()).run();
