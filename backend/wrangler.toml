@@ -1,0 +1,10 @@
+name = "live-python-ide-api"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+# For optional independent Cloudflare deployment, configure your own D1 database.
+[[d1_databases]]
+binding = "DB"
+database_name = "live-python-ide"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
