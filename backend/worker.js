@@ -3,7 +3,7 @@ const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers
 const validPath=p=>typeof p==='string' && p.length<=140 && /^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md)$/i.test(p);
 const validContent=s=>typeof s==='string' && s.length<=125000;
 const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');
-async function getState(db,id){const files=(await db.prepare('SELECT path,content,revision FROM files WHERE room=? ORDER BY path').bind(id).all()).results; const members=(await db.prepare('SELECT client,name,active_file,seen FROM members WHERE room=? AND seen>? ORDER BY seen DESC LIMIT 10').bind(id,Date.now()-22000).all()).results;return {files,members,terminal:await terminalState(db,id)};}
+async function getState(db,id){const files=(await db.prepare('SELECT path,content,revision,deleted FROM files WHERE room=? ORDER BY path').bind(id).all()).results; const members=(await db.prepare('SELECT client,name,active_file,seen FROM members WHERE room=? AND seen>? ORDER BY seen DESC LIMIT 10').bind(id,Date.now()-22000).all()).results;return {files,members,terminal:await terminalState(db,id)};}
 const terminalPhases=new Set(['starting','running','waiting','gui','finished','error','stopped']);
 const runningPhases="('starting','running','waiting','gui')";
 const isClient=s=>typeof s==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(s);
@@ -79,9 +79,20 @@ async function handle(req,env){
  if(path==='/api/edit'){
    if(!validPath(b.path)||!validContent(b.content)||!Number.isInteger(b.revision)||b.revision<0)return reply({error:'Invalid file update'},400);
    let result;
-   if(b.revision===0){const count=await db.prepare('SELECT count(*) AS n FROM files WHERE room=?').bind(id).first();if(count.n>=70)return reply({error:'Room file limit reached'},400);result=await db.prepare('INSERT OR IGNORE INTO files(room,path,content,revision) VALUES (?,?,?,1)').bind(id,b.path,b.content).run();}
-   else result=await db.prepare('UPDATE files SET content=?,revision=revision+1 WHERE room=? AND path=? AND revision=?').bind(b.content,id,b.path,b.revision).run();
-   const item=await db.prepare('SELECT path,content,revision FROM files WHERE room=? AND path=?').bind(id,b.path).first();
+   if(b.revision===0){const count=await db.prepare('SELECT count(*) AS n FROM files WHERE room=? AND deleted=0').bind(id).first();if(count.n>=70)return reply({error:'Room file limit reached'},400);result=await db.prepare('INSERT OR IGNORE INTO files(room,path,content,revision) VALUES (?,?,?,1)').bind(id,b.path,b.content).run();}
+   else {
+     const restore=b.restore===true?1:0;
+     if(restore){const count=await db.prepare('SELECT count(*) AS n FROM files WHERE room=? AND deleted=0').bind(id).first();if(count.n>=70)return reply({error:'Room file limit reached'},400);}
+     result=await db.prepare('UPDATE files SET content=?,deleted=0,revision=revision+1 WHERE room=? AND path=? AND revision=? AND (deleted=0 OR ?=1)').bind(b.content,id,b.path,b.revision,restore).run();
+   }
+   const item=await db.prepare('SELECT path,content,revision,deleted FROM files WHERE room=? AND path=?').bind(id,b.path).first();
+   if(!result.meta.changes)return reply({error:'File changed on another device',file:item},409);
+   await db.prepare('UPDATE rooms SET updated=? WHERE id=?').bind(Date.now(),id).run();return reply({file:item});
+ }
+ if(path==='/api/delete'){
+   if(!validPath(b.path)||!Number.isInteger(b.revision)||b.revision<=0)return reply({error:'Invalid file deletion'},400);
+   const result=await db.prepare("UPDATE files SET content='',deleted=1,revision=revision+1 WHERE room=? AND path=? AND revision=? AND deleted=0").bind(id,b.path,b.revision).run();
+   const item=await db.prepare('SELECT path,content,revision,deleted FROM files WHERE room=? AND path=?').bind(id,b.path).first();
    if(!result.meta.changes)return reply({error:'File changed on another device',file:item},409);
    await db.prepare('UPDATE rooms SET updated=? WHERE id=?').bind(Date.now(),id).run();return reply({file:item});
  }

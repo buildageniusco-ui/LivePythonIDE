@@ -8,7 +8,7 @@
 
 .empty-files{color:var(--muted);font-size:13px;line-height:1.55;padding:8px 10px;margin:0}.editor-empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#0f1725}.editor-empty h2{font-size:20px;margin:0 0 8px}.editor-empty p{color:var(--muted);margin:0 0 16px}.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}</style><script src="./coi-sw.js"></script></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div><strong>Python Live</strong><small>Build A Genius</small></div></div><div class="room"><span class="roomstatus" id="roomStatus"><span class="dot"></span><span>Solo workspace</span></span><button id="roomBtn" class="primary">Create room</button><button id="joinBtn">Join</button><button id="shareBtn" hidden>Copy invite</button><button class="subtle" id="leaveBtn" hidden>Leave</button></div></header>
-<nav class="toolbar" aria-label="Editor tools"><button id="filesBtn" class="mobile-files">☰ Files</button><button id="runBtn" class="primary run" disabled>▶ Run</button><button id="stopBtn" class="danger" disabled>■ Stop</button><span class="separator"></span><button id="newBtn">＋ New file</button><button id="uploadBtn">Open files</button><input id="fileInput" type="file" accept=".py,.json,.txt,.csv,.md" multiple><button id="downloadBtn" disabled>↓ Download file</button><button class="download-full" id="zipBtn" disabled>↓ Project ZIP</button><span class="spacer"></span><span class="font-control"><button id="fontDown" aria-label="Smaller editor text">A−</button><button id="fontUp" aria-label="Larger editor text">A+</button></span><button id="helpBtn" class="subtle desktop-info">? Help</button></nav>
+<nav class="toolbar" aria-label="Editor tools"><button id="filesBtn" class="mobile-files">☰ Files</button><button id="runBtn" class="primary run" disabled>▶ Run</button><button id="stopBtn" class="danger" disabled>■ Stop</button><span class="separator"></span><button id="newBtn">＋ New file</button><button id="uploadBtn">Open files</button><input id="fileInput" type="file" accept=".py,.json,.txt,.csv,.md" multiple><button id="downloadBtn" disabled>↓ Download file</button><button id="deleteBtn" class="danger" disabled>Delete file</button><button class="download-full" id="zipBtn" disabled>↓ Project ZIP</button><span class="spacer"></span><span class="font-control"><button id="fontDown" aria-label="Smaller editor text">A−</button><button id="fontUp" aria-label="Larger editor text">A+</button></span><button id="helpBtn" class="subtle desktop-info">? Help</button></nav>
 <div class="mobile-switch"><button data-view="split" class="sel">Split view</button><button data-view="code">Editor</button><button data-view="output">Console</button></div>
 <main class="workspace" id="workspace" data-view="split">
 <aside class="sidebar" id="sidebar"><div class="sidebar-title">Explorer <button class="subtle" id="closeFiles" aria-label="Close explorer">✕</button></div><div class="filelist" id="fileList"></div><div class="sidebar-foot"><strong>Your workspace</strong><br>Open or create your own files at any time.</div></aside>
@@ -24,14 +24,14 @@ const formerStarterHashes={};
 const safePath=p=>typeof p==='string'&&p.length<=140&&/^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md)$/i.test(p);
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const parse=(s,d)=>{try{return JSON.parse(s)||d}catch{return d}};
-let files={},baselines={},revisions={},dirty=new Set(),active='',room='',client=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now(),name=storage.get('pylive-name')||'Partner',syncBusy=false,connected=false,heartbeatAt=0,partner=null,follow=false,conflict=null,roomEpoch=0,timer=null,toastTimer=null;
+let files={},baselines={},revisions={},dirty=new Set(),deletedFiles=new Set(),deleteInFlight=false,active='',room='',client=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now(),name=storage.get('pylive-name')||'Partner',syncBusy=false,connected=false,heartbeatAt=0,partner=null,follow=false,conflict=null,roomEpoch=0,timer=null,toastTimer=null;
 let worker=null,runBusy=false,sab=null,waiting=false,guiActive=false,guiElements={},font=15;
 const iso=typeof SharedArrayBuffer!=='undefined'&&crossOriginIsolated;
 $('queueBox').hidden=iso;
 function toast(message,error=false){const e=$('toast');e.textContent=message;e.className='toast show'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.className='toast',4000);}
 function setSaved(text){$('savedStatus').textContent=text;}
 function saveLocal(){
- storage.set('pylive-'+(room||'solo'),JSON.stringify({files,baselines,revisions,dirty:[...dirty],active}));
+ storage.set('pylive-'+(room||'solo'),JSON.stringify({files,baselines,revisions,dirty:[...dirty],deleted:[...deletedFiles],active}));
  if(!room)setSaved(Object.keys(files).length?'Saved locally':'No files');
 }
 function markDirty(p){if(room){dirty.add(p);setSaved('Saving…');scheduleSync(180);}saveLocal();}
@@ -54,7 +54,7 @@ function selectFile(p){
  active=has?p:'';editor.value=has?files[p]:'';editor.disabled=!has;editor.scrollTop=0;editor.scrollLeft=0;editor.setSelectionRange(0,0);
  $('activeTab').textContent=has?(p.endsWith('.py')?'PY  ':'{}  ')+p:'No file open';
  $('fileInfo').textContent=has?(p.endsWith('.py')?'Python':p.split('.').pop().toUpperCase())+' · UTF-8':'';
- refreshRunControls();$('downloadBtn').disabled=!has;
+ refreshRunControls();$('downloadBtn').disabled=!has;$('deleteBtn').disabled=!has||deleteInFlight;
  $('editorEmpty').hidden=has;
  document.querySelectorAll('[data-insert]').forEach(b=>b.disabled=!has);
  renderFiles();refreshEditor();saveLocal();heartbeatAt=0;if(room)scheduleSync(20);
@@ -83,7 +83,7 @@ function renderConnection(){
  $('partner').textContent=room?(partner?'• '+partner.name+' · '+(partner.active_file||'online'):'Waiting for partner'):'';
  $('followBtn').hidden=!partner;$('followBtn').textContent=follow?'Following partner':'Follow partner';$('followBtn').style.color=follow?'var(--green)':'';
 }
-function initState(items,preferred){files={};baselines={};revisions={};dirty.clear();for(const {path,content,revision} of items){files[path]=content;baselines[path]=content;revisions[path]=revision;}active=Object.hasOwn(files,preferred)?preferred:Object.keys(files)[0]||'';selectFile(active);}
+function initState(items,preferred){files={};baselines={};revisions={};dirty.clear();deletedFiles.clear();for(const {path,content,revision,deleted} of items){revisions[path]=revision;if(deleted){deletedFiles.add(path);baselines[path]='';}else{files[path]=content;baselines[path]=content;}}active=Object.hasOwn(files,preferred)?preferred:Object.keys(files)[0]||'';selectFile(active);}
 function delta(base,next){let start=0,end=base.length,tail=next.length;while(start<end&&start<tail&&base[start]===next[start])start++;while(end>start&&tail>start&&base[end-1]===next[tail-1]){end--;tail--;}return {start,end,text:next.slice(start,tail)};}
 function merge(base,mine,theirs){
  if(mine===theirs||theirs===base)return mine;if(mine===base)return theirs;
@@ -94,9 +94,23 @@ function merge(base,mine,theirs){
 function reportConflict(p,remote){conflict={p,remote};showModal('<h2>Both devices edited this file</h2><p>Two edits overlap in <strong>'+html(p)+'</strong>. Your version is preserved locally until you choose. Download a backup if needed.</p><label>My version</label><textarea readonly id="minePreview"></textarea><label>Partner version</label><textarea readonly id="remotePreview"></textarea><div class="actions"><button id="backupMine">Download mine</button><button id="useRemote">Use partner version</button><button class="primary" id="keepMine">Keep my version</button></div>');$('minePreview').value=files[p];$('remotePreview').value=remote.content;
  $('backupMine').onclick=()=>download(p.split('/').pop(),files[p]);$('useRemote').onclick=()=>{baselines[p]=remote.content;revisions[p]=remote.revision;replaceEditor(p,remote.content);dirty.delete(p);conflict=null;closeModal();renderFiles();saveLocal();scheduleSync(30);};$('keepMine').onclick=()=>{baselines[p]=remote.content;revisions[p]=remote.revision;dirty.add(p);conflict=null;closeModal();saveLocal();scheduleSync(30);};
 }
+function removeLocal(p,remote=null){
+ delete files[p];dirty.delete(p);
+ if(remote){baselines[p]='';revisions[p]=remote.revision;deletedFiles.add(p);}
+ else if(!deletedFiles.has(p)){delete baselines[p];delete revisions[p];}
+ if(active===p)selectFile(Object.keys(files).sort()[0]||'');else{renderFiles();saveLocal();}
+}
+function reportDeletionConflict(p,remote){
+ conflict={p,remote};showModal('<h2>Partner deleted this file</h2><p><strong>'+html(p)+'</strong> was deleted on another device while you had unsaved edits. Your version is preserved until you choose.</p><div class="actions"><button id="backupMine">Download mine</button><button class="danger" id="acceptDelete">Accept deletion</button><button class="primary" id="restoreMine">Restore my version</button></div>');
+ $('backupMine').onclick=()=>download(p.split('/').pop(),files[p]);
+ $('acceptDelete').onclick=()=>{conflict=null;removeLocal(p,remote);closeModal();scheduleSync(30);};
+ $('restoreMine').onclick=()=>{baselines[p]='';revisions[p]=remote.revision;deletedFiles.add(p);dirty.add(p);conflict=null;closeModal();saveLocal();scheduleSync(30);};
+}
 function reconcile(serverFile){
  const {path:p,content:c,revision:r}=serverFile;
- if((revisions[p]||0)>=r)return;
+ if((revisions[p]||0)>r||((revisions[p]||0)===r&&(!serverFile.deleted||deletedFiles.has(p))))return;
+ if(serverFile.deleted){if(dirty.has(p)&&Object.hasOwn(files,p)){if(!conflict)reportDeletionConflict(p,serverFile);}else removeLocal(p,serverFile);return;}
+ deletedFiles.delete(p);
  if(!dirty.has(p)){baselines[p]=c;revisions[p]=r;replaceEditor(p,c);return;}
  const merged=merge(baselines[p]??'',files[p],c);
  if(merged===null){if(!conflict)reportConflict(p,serverFile);return;}
@@ -104,13 +118,13 @@ function reconcile(serverFile){
 }
 function scheduleSync(ms=750){clearTimeout(timer);timer=setTimeout(sync,ms);}
 async function sync(){
- if(!room)return;if(syncBusy){scheduleSync(250);return;}syncBusy=true;const epoch=roomEpoch;
+ if(!room)return;if(syncBusy||deleteInFlight){scheduleSync(250);return;}syncBusy=true;const epoch=roomEpoch;
  try{
   let hb=Date.now()-heartbeatAt>4500;if(hb)heartbeatAt=Date.now();
   const current=await api('state',{client,name,active,heartbeat:hb});if(epoch!==roomEpoch)return;if(current.status!==200)throw Error(current.data.error||'Unable to sync');
   connected=true;applyTerminal(current.data.terminal);for(const f of current.data.files)reconcile(f);if(!active&&Object.keys(files).length)selectFile(Object.keys(files)[0]);
   partner=current.data.members.find(m=>m.client!==client)||null;if(follow&&partner&&Object.hasOwn(files,partner.active_file)&&active!==partner.active_file&&!dirty.has(active))selectFile(partner.active_file);
-  if(!conflict){for(const p of [...dirty]){const content=files[p],revision=revisions[p]||0;const res=await api('edit',{path:p,content,revision});if(epoch!==roomEpoch)return;if(res.status===409){if(res.data.file)reconcile(res.data.file);if(conflict)break;continue;}if(res.status!==200)throw Error(res.data.error||'Save failed');const saved=res.data.file;baselines[p]=saved.content;revisions[p]=saved.revision;if(files[p]===content)dirty.delete(p);}}
+  if(!conflict){for(const p of [...dirty]){const content=files[p],revision=revisions[p]||0;const res=await api('edit',{path:p,content,revision,restore:deletedFiles.has(p)});if(epoch!==roomEpoch)return;if(res.status===409){if(res.data.file)reconcile(res.data.file);if(conflict)break;continue;}if(res.status!==200)throw Error(res.data.error||'Save failed');const saved=res.data.file;baselines[p]=saved.content;revisions[p]=saved.revision;deletedFiles.delete(p);if(files[p]===content)dirty.delete(p);}}
   renderFiles();saveLocal();setSaved(dirty.size?'Saving '+dirty.size+' file(s)…':'Synced');renderConnection();
  }catch(e){if(epoch===roomEpoch){connected=false;renderConnection();setSaved('Not synced · saved locally');}}
  finally{syncBusy=false;if(room)scheduleSync(dirty.size&&!conflict?450:1000);}
@@ -120,9 +134,9 @@ async function enterRoom(token,initial=null,preferLocal=false){
  let s=initial;if(!s){try{const r=await api('state',{client,name,active,heartbeat:true},token);if(r.status!==200)throw Error(r.data.error);s=r.data;}catch(e){toast(e.message||'Unable to join room',true);return false;}}
  roomEpoch++;room=token;resetTerminalForRoom();connected=true;heartbeatAt=0;follow=false;partner=null;conflict=null;
  const cached=parse(storage.get('pylive-'+token),null);
- if(cached&&preferLocal&&cached.files){files=cached.files;baselines=cached.baselines||{};revisions=cached.revisions||{};dirty=new Set(cached.dirty||[]);active=Object.hasOwn(files,cached.active)?cached.active:'';for(const f of s.files)reconcile(f);selectFile(active||Object.keys(files)[0]);}
+ if(cached&&preferLocal&&cached.files){files=cached.files;baselines=cached.baselines||{};revisions=cached.revisions||{};dirty=new Set(cached.dirty||[]);deletedFiles=new Set(cached.deleted||[]);active=Object.hasOwn(files,cached.active)?cached.active:'';for(const f of s.files)reconcile(f);selectFile(active||Object.keys(files)[0]);}
  else initState(s.files,active);
- history.replaceState(null,'','#room='+room);closeModal();renderConnection();applyTerminal(s.terminal,true);scheduleSync(20);return true;
+ history.replaceState(null,'','#room='+room);if(!conflict)closeModal();renderConnection();applyTerminal(s.terminal,true);scheduleSync(20);return true;
 }
 $('roomBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>Create a live room</h2><p>All current files will be copied into a new private coding room. Share its invite link with your student. Both of you can edit, run the shared terminal and download files.</p><label>Your display name</label><input id="roomName" maxlength="40" placeholder="Teacher" value=""><div class="actions"><button class="primary" id="createNow">Create room</button></div>');$('roomName').value=name==='Partner'?'Teacher':name;$('createNow').onclick=async()=>{name=$('roomName').value.trim()||'Teacher';storage.set('pylive-name',name);$('createNow').disabled=true;$('createNow').textContent='Creating…';try{const r=await api('create',{files},'');if(r.status!==200)throw Error(r.data.error);await enterRoom(r.data.id,r.data);shareDialog();}catch(e){toast(e.message||'Room could not be created',true);$('createNow').disabled=false;$('createNow').textContent='Try again';}};};
 function shareDialog(){showModal('<button data-close class="close subtle">✕</button><h2>Invite your partner</h2><p>Send this private link to your student. Anyone who has the invite can see and edit the shared files, so only share it with your coding partner.</p><label>Room invite link</label><div class="controls"><input id="inviteLink" readonly><button class="primary" id="copyNow">Copy</button></div><div class="actions"><button data-close id="doneShare">Done</button></div>');$('inviteLink').value=roomLink();$('doneShare').onclick=closeModal;$('copyNow').onclick=()=>copyInvite();}
@@ -131,10 +145,39 @@ $('shareBtn').onclick=shareDialog;
 function tokenFrom(value){return (value.match(/[a-f0-9]{48}/i)||[''])[0].toLowerCase();}
 function joinDialog(token=''){showModal('<button data-close class="close subtle">✕</button><h2>Join a coding room</h2><p>Paste your teacher’s invite link to open the same project.</p><label>Your display name</label><input id="joinName" maxlength="40" placeholder="Student"><label>Room invite link</label><input id="joinLink" placeholder="Paste invite link" autocomplete="off"><div class="actions"><button class="primary" id="joinNow">Join room</button></div>');$('joinName').value=name==='Partner'?'Student':name;$('joinLink').value=token?location.origin+location.pathname+'#room='+token:'';$('joinNow').onclick=async()=>{name=$('joinName').value.trim()||'Student';storage.set('pylive-name',name);$('joinNow').disabled=true;const ok=await enterRoom(tokenFrom($('joinLink').value),null,true);if(!ok)$('joinNow').disabled=false;};}
 $('joinBtn').onclick=()=>joinDialog();
-$('leaveBtn').onclick=async()=>{if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size){toast('Wait for changes to sync or download a backup before leaving.',true);return;}saveLocal();roomEpoch++;room='';resetTerminalForRoom();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname);await loadSolo();renderConnection();toast('Left coding room');};
+$('leaveBtn').onclick=async()=>{if(deleteInFlight){toast('Wait for file deletion to finish.',true);return;}if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size){toast('Wait for changes to sync or download a backup before leaving.',true);return;}saveLocal();roomEpoch++;room='';resetTerminalForRoom();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname);await loadSolo();renderConnection();toast('Left coding room');};
 $('followBtn').onclick=()=>{follow=!follow;if(follow&&partner?.active_file&&Object.hasOwn(files,partner.active_file))selectFile(partner.active_file);renderConnection();};
 function download(filename,content,mime='text/plain;charset=utf-8'){const blob=content instanceof Blob?content:new Blob([content],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('downloadBtn').onclick=()=>{if(active)download(active.split('/').pop(),files[active]||'',active.endsWith('.py')?'text/x-python':'text/plain;charset=utf-8');};
+$('deleteBtn').onclick=()=>{
+ if(!active||deleteInFlight||conflict)return;
+ const p=active,c=files[p];
+ showModal('<h2>Delete file?</h2><p>Delete <strong>'+html(p)+'</strong> '+(room?'from this shared room for both devices':'from this workspace')+'? This will not delete your original file on your device.</p><div class="actions"><button id="deleteBackup">Download backup</button><button data-close>Cancel</button><button id="confirmDelete" class="danger">Delete file</button></div>');
+ $('deleteBackup').onclick=()=>download(p.split('/').pop(),files[p]);
+ $('confirmDelete').onclick=()=>deleteSelected(p,c);
+};
+async function deleteSelected(p,confirmedContent){
+ if(deleteInFlight||conflict)return;
+ deleteInFlight=true;$('deleteBtn').disabled=true;closeModal();
+ const epoch=roomEpoch;
+ try{
+  while(syncBusy)await new Promise(resolve=>setTimeout(resolve,40));
+  if(epoch!==roomEpoch)return;
+  if(!Object.hasOwn(files,p)){toast('File already deleted');return;}
+  if(files[p]!==confirmedContent||conflict){toast('File changed. Review it before deleting.',true);return;}
+  if(!room||!revisions[p]||deletedFiles.has(p)){removeLocal(p);}
+  else{
+   const response=await api('delete',{path:p,revision:revisions[p]});
+   if(epoch!==roomEpoch)return;
+   if(response.status===409){if(response.data.file)reconcile(response.data.file);toast('File changed on another device. Review it before deleting.',true);return;}
+   if(response.status!==200)throw Error(response.data.error||'Could not delete file');
+   if(files[p]!==confirmedContent){reportDeletionConflict(p,response.data.file);return;}
+   removeLocal(p,response.data.file);
+  }
+  toast(room?'File deleted for both devices':'File deleted from workspace');
+ }catch(e){toast(e.message||'Could not delete file. Try again.',true);}
+ finally{deleteInFlight=false;$('deleteBtn').disabled=!active;if(room)scheduleSync(20);}
+}
 function crc32(bytes){let crc=-1;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;}
 function zipStore(obj){const enc=new TextEncoder(),parts=[],centrals=[];let offset=0;const header=(n)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);return {a,u16:(p,x)=>v.setUint16(p,x,true),u32:(p,x)=>v.setUint32(p,x,true)}};
  for(const [path,content] of Object.entries(obj)){const nm=enc.encode(path),data=enc.encode(content),crc=crc32(data),h=header(30);h.u32(0,0x04034b50);h.u16(4,20);h.u16(6,0x800);h.u32(14,crc);h.u32(18,data.length);h.u32(22,data.length);h.u16(26,nm.length);parts.push(h.a,nm,data);const c=header(46);c.u32(0,0x02014b50);c.u16(4,20);c.u16(6,20);c.u16(8,0x800);c.u32(16,crc);c.u32(20,data.length);c.u32(24,data.length);c.u16(28,nm.length);c.u32(42,offset);centrals.push(c.a,nm);offset+=30+nm.length+data.length;}
@@ -143,7 +186,7 @@ $('zipBtn').onclick=()=>{if(Object.keys(files).length)download('Python_Live_Proj
 function addFile(p,c){if(!safePath(p)){toast('Use a valid .py, .json, .txt or .csv file name.',true);return false;}if(c.length>125000){toast('File too large (125 KB limit).',true);return false;}if(Object.hasOwn(files,p)&&!confirm('Replace '+p+'?'))return false;files[p]=c;markDirty(p);selectFile(p);return true;}
 $('newBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>New file</h2><label>File name</label><input id="newFileName" value="main.py"><div class="actions"><button class="primary" id="makeFile">Create file</button></div>');$('makeFile').onclick=()=>{if(addFile($('newFileName').value.trim(),'')){closeModal();editor.focus();}};};
 $('uploadBtn').onclick=()=>$('fileInput').click();$('emptyOpen').onclick=()=>$('fileInput').click();$('emptyNew').onclick=()=>$('newBtn').click();$('fileInput').onchange=async e=>{for(const f of e.target.files){if(f.size>125000){toast(f.name+' is too large',true);continue;}addFile(f.name,await f.text());}e.target.value='';};
-$('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private invite. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Downloads are always your current code.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room links with trusted partners; the link grants access to the code. Avoid passwords or sensitive information in shared files.</p>');
+$('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private invite. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Downloads are always your current code. Select a file and click Delete file to remove it for both devices.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room links with trusted partners; the link grants access to the code. Avoid passwords or sensitive information in shared files.</p>');
 // Shared terminal: exactly one browser executes a room's program. Both
 // participants receive the same ordered output and may answer a pending prompt.
 const livePhases=new Set(['starting','running','waiting','gui']);
@@ -337,7 +380,7 @@ async function loadSolo(){
  const solo=parse(storage.get('pylive-solo'),{files:{},active:''});
  if(!solo.files)solo.files={};
  await cleanFormerStarters(solo);
- files=solo.files;baselines={};revisions={};dirty=new Set();
+ files=solo.files;baselines={};revisions={};dirty=new Set();deletedFiles=new Set();
  selectFile(Object.hasOwn(files,solo.active)?solo.active:Object.keys(files)[0]);
 }
 (async()=>{try{await loadSolo();renderConnection();const token=tokenFrom(location.hash);if(token)joinDialog(token);}catch(e){toast(e.message||'Unable to initialize workspace',true);}})();
