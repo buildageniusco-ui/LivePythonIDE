@@ -9,13 +9,13 @@
 .empty-files{color:var(--muted);font-size:13px;line-height:1.55;padding:8px 10px;margin:0}.editor-empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#0f1725}.editor-empty h2{font-size:20px;margin:0 0 8px}.editor-empty p{color:var(--muted);margin:0 0 16px}.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}</style><script src="./coi-sw.js"></script></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div><strong>Python Live</strong><small>Build A Genius</small></div></div><div class="room"><span class="roomstatus" id="roomStatus"><span class="dot"></span><span>Solo workspace</span></span><button id="roomBtn" class="primary">Create room</button><button id="joinBtn">Join</button><button id="shareBtn" hidden>Copy invite</button><button class="subtle" id="leaveBtn" hidden>Leave</button></div></header>
 <nav class="toolbar" aria-label="Editor tools"><button id="filesBtn" class="mobile-files">☰ Files</button><button id="runBtn" class="primary run" disabled>▶ Run</button><button id="stopBtn" class="danger" disabled>■ Stop</button><span class="separator"></span><button id="newBtn">＋ New file</button><button id="uploadBtn">Open files</button><input id="fileInput" type="file" accept=".py,.json,.txt,.csv,.md" multiple><button id="downloadBtn" disabled>↓ Download file</button><button id="deleteBtn" class="danger" disabled>Delete file</button><button class="download-full" id="zipBtn" disabled>↓ Project ZIP</button><span class="spacer"></span><span class="font-control"><button id="fontDown" aria-label="Smaller editor text">A−</button><button id="fontUp" aria-label="Larger editor text">A+</button></span><button id="helpBtn" class="subtle desktop-info">? Help</button></nav>
-<div class="mobile-switch"><button data-view="split" class="sel">Split view</button><button data-view="code">Editor</button><button data-view="output">Console</button></div>
+<div class="mobile-switch"><button data-view="split" class="sel">Split view</button><button data-view="code">Editor</button><button id="mobileOutput" data-view="output">Console</button></div>
 <main class="workspace" id="workspace" data-view="split">
 <aside class="sidebar" id="sidebar"><div class="sidebar-title">Explorer <button class="subtle" id="closeFiles" aria-label="Close explorer">✕</button></div><div class="filelist" id="fileList"></div><div class="sidebar-foot"><strong>Your workspace</strong><br>Open or create your own files at any time.</div></aside>
 <section class="editor-pane"><div class="tabs"><div class="tab" id="activeTab">No file open</div><span class="tip" id="editTip">Edits saved on this device</span></div><div class="editor-stage" id="editorStage"><div class="lines" id="lines" aria-hidden="true">1</div><div class="code-area"><pre class="highlight" id="highlight" aria-hidden="true"></pre><textarea aria-label="Python code editor" id="editor" disabled spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" inputmode="text"></textarea><div class="editor-empty" id="editorEmpty"><div><h2>No file open</h2><p>Upload a Python file or create a new one.</p><div class="empty-actions"><button class="primary" id="emptyOpen">Open files</button><button id="emptyNew">New file</button></div></div></div></div></div>
 <div class="touchkeys" aria-label="Coding keyboard shortcuts"><button data-insert="    ">Indent</button><button data-insert=":">:</button><button data-insert="(">(</button><button data-insert=")">)</button><button data-insert="&quot;">"</button><button data-insert="'">'</button><button data-insert="[">[</button><button data-insert="]">]</button><button data-insert="{">{</button><button data-insert="}">}</button><button data-insert="_">_</button><button data-insert="=">=</button><button data-insert="#">#</button><button data-insert="\">\</button></div><div class="editor-foot"><span id="position">Line 1, Col 1</span><span id="fileInfo">Python · UTF-8</span></div></section>
 <div class="resizer" id="resize" role="separator" aria-label="Resize console"></div>
-<section class="console" id="consolePanel"><div class="console-head"><strong id="consoleTitle">Terminal</strong><button id="terminalBtn" class="subtle" hidden>Terminal</button><button id="guiBtn" class="subtle" hidden>GUI</button><button id="clearBtn" class="subtle">Clear</button></div><div class="console-output" id="output" role="log" aria-live="polite"><span class="sys">Python output appears here. Select a .py file and press Run.</span></div><div id="gui" class="gui"></div><div class="console-input" id="inputBar"><span style="color:var(--green);font-weight:700">&gt;</span><input id="consoleInput" placeholder="Waiting for a program…" aria-label="Python input" disabled><button id="sendInput" class="primary" disabled>Send</button></div><details class="queue" id="queueBox" hidden><summary>Pre-enter input lines (compatibility mode)</summary><textarea id="inputQueue" placeholder="hello&#10;bye"></textarea></details><div class="console-foot"><span id="runStatus">Ready to run</span><span id="terminalScope">Python 3 · browser</span></div></section>
+<section class="console" id="consolePanel"><div class="console-head"><strong id="consoleTitle">Terminal</strong><button id="terminalBtn" class="subtle" hidden>Terminal</button><button id="guiBtn" class="subtle" hidden>GUI preview</button><button id="clearBtn" class="subtle">Clear</button></div><div class="console-output" id="output" role="log" aria-live="polite"><span class="sys">Python output appears here. Select a .py file and press Run.</span></div><div id="gui" class="gui"></div><div class="console-input" id="inputBar"><span style="color:var(--green);font-weight:700">&gt;</span><input id="consoleInput" placeholder="Waiting for a program…" aria-label="Python input" disabled><button id="sendInput" class="primary" disabled>Send</button></div><details class="queue" id="queueBox" hidden><summary>Pre-enter input lines (compatibility mode)</summary><textarea id="inputQueue" placeholder="hello&#10;bye"></textarea></details><div class="console-foot"><span id="runStatus">Ready to run</span><span id="terminalScope">Python 3 · browser</span></div></section>
 </main><footer class="foot"><span id="connection"><span class="dot"></span> Local workspace</span><span id="partner" class="partner"></span><button class="subtle" id="followBtn" hidden>Follow partner</button><span class="spacer"></span><span class="hiddenmobile">Ctrl/⌘ + Enter to run</span><span id="savedStatus">Saved locally</span></footer></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast" role="status"></div>
 <script>
@@ -25,7 +25,7 @@ const safePath=p=>typeof p==='string'&&p.length<=140&&/^[\w .-]+(?:\/[\w .-]+)*$
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const parse=(s,d)=>{try{return JSON.parse(s)||d}catch{return d}};
 let files={},baselines={},revisions={},dirty=new Set(),deletedFiles=new Set(),deleteInFlight=false,active='',room='',client=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now(),name=storage.get('pylive-name')||'Partner',syncBusy=false,connected=false,heartbeatAt=0,partner=null,follow=false,conflict=null,roomEpoch=0,timer=null,toastTimer=null;
-let worker=null,runBusy=false,sab=null,waiting=false,guiActive=false,guiElements={},font=15;
+let worker=null,runBusy=false,sab=null,waiting=false,guiActive=false,guiElements={},guiModel=null,guiSending=false,guiSoloBusy=false,font=15;
 const iso=typeof SharedArrayBuffer!=='undefined'&&crossOriginIsolated;
 $('queueBox').hidden=iso;
 function toast(message,error=false){const e=$('toast');e.textContent=message;e.className='toast show'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.className='toast',4000);}
@@ -186,7 +186,7 @@ $('zipBtn').onclick=()=>{if(Object.keys(files).length)download('Python_Live_Proj
 function addFile(p,c){if(!safePath(p)){toast('Use a valid .py, .json, .txt or .csv file name.',true);return false;}if(c.length>125000){toast('File too large (125 KB limit).',true);return false;}if(Object.hasOwn(files,p)&&!confirm('Replace '+p+'?'))return false;files[p]=c;markDirty(p);selectFile(p);return true;}
 $('newBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>New file</h2><label>File name</label><input id="newFileName" value="main.py"><div class="actions"><button class="primary" id="makeFile">Create file</button></div>');$('makeFile').onclick=()=>{if(addFile($('newFileName').value.trim(),'')){closeModal();editor.focus();}};};
 $('uploadBtn').onclick=()=>$('fileInput').click();$('emptyOpen').onclick=()=>$('fileInput').click();$('emptyNew').onclick=()=>$('newBtn').click();$('fileInput').onchange=async e=>{for(const f of e.target.files){if(f.size>125000){toast(f.name+' is too large',true);continue;}addFile(f.name,await f.text());}e.target.value='';};
-$('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private invite. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Downloads are always your current code. Select a file and click Delete file to remove it for both devices.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room links with trusted partners; the link grants access to the code. Avoid passwords or sensitive information in shared files.</p>');
+$('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private invite. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Supported Tkinter previews are also shared; either person can submit text and click GUI buttons. Downloads are always your current code. Select a file and click Delete file to remove it for both devices.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room links with trusted partners; the link grants access to the code. Avoid passwords or sensitive information in shared files.</p>');
 // Shared terminal: exactly one browser executes a room's program. Both
 // participants receive the same ordered output and may answer a pending prompt.
 const livePhases=new Set(['starting','running','waiting','gui']);
@@ -197,7 +197,7 @@ function refreshRunControls(){
  $('runBtn').disabled=runBusy||terminalStarting||roomRunning()||localRoomRunning()||!active.endsWith('.py');
  $('stopBtn').disabled=room?!(roomRunning()||localRoomRunning()):!runBusy&&!guiActive;
  $('clearBtn').disabled=!!room&&!sharedTerminal&&!localTerminal;
- $('terminalScope').textContent=room?(localTerminal?'Shared · running here':sharedTerminal?'Shared · '+sharedTerminal.owner_name:'Shared terminal'):'Python 3 · browser';
+ refreshGUIControls();$('terminalScope').textContent=room?(localTerminal?'Shared · running here':sharedTerminal?'Shared · '+sharedTerminal.owner_name:'Shared terminal'):'Python 3 · browser';
 }
 function renderOutputEntry(text,kind='out'){
  const span=document.createElement('span');span.textContent=text;span.className=kind==='err'?'err':kind==='input'?'inp':kind==='system'?'sys':'';output.append(span);
@@ -256,7 +256,7 @@ async function publishTerminal(){
  if(terminalSending){scheduleTerminalPublish(160);return;}
  terminalSending=true;const token=room,epoch=roomEpoch,version=t.version;
  try{
-  const r=await api('terminal/update',{client,run_id:t.id,phase:t.phase,status:t.status,output:outputForPublish(t.log,t.trimmed),prompt:t.prompt},token);
+  const r=await api('terminal/update',{client,run_id:t.id,phase:t.phase,status:t.status,output:outputForPublish(t.log,t.trimmed),prompt:t.prompt,gui:guiForPublish(),gui_ack:t.guiAck??null},token);
   if(epoch!==roomEpoch||localTerminal!==t)return;
   if(r.status===200){
    applyTerminal(r.data.terminal);
@@ -287,48 +287,125 @@ function applyTerminal(t,force=false){
   }else{
    if(t.clear_requested>local.clearSeen){local.clearSeen=t.clear_requested;local.log=[];local.logChars=0;local.trimmed=false;output.textContent='';local.version++;scheduleTerminalPublish(50);}
    if(t.stop_requested&&livePhases.has(local.phase)){stopLocal();return;}
+   if(t.gui_event&&t.phase==='gui'&&local.phase==='gui')deliverGUI(t.gui_event,local);
    if(t.phase==='waiting'&&t.prompt===local.prompt&&t.answer!==null&&local.phase==='waiting')deliverLocalInput(t.answer);
    else if(local.phase==='waiting'&&t.phase==='waiting'&&t.prompt===local.prompt&&t.answer===null&&!terminalInputSending)inputEnabled(true,false);
    refreshRunControls();return;
   }
  }
- if(!t){if(prev||force){output.textContent='';$('runStatus').textContent='Ready to run';}inputEnabled(false,false);refreshRunControls();return;}
+ if(!t){if(guiActive)clearGUI();if(prev||force){output.textContent='';$('runStatus').textContent='Ready to run';}inputEnabled(false,false);refreshRunControls();return;}
+ if(prev&&prev.run_id!==t.run_id&&guiActive)clearGUI();
+ if(t.gui&&livePhases.has(t.phase)){const opening=!guiActive;guiModel=t.gui;renderGUI(opening);}
+ else if(guiActive)clearGUI();
  if(force||!prev||prev.run_id!==t.run_id||prev.revision!==t.revision)renderTerminalLog(t.output);
- $('runStatus').textContent=t.stop_requested?'Stopping…':t.phase==='gui'?'GUI active on '+t.owner_name+'’s device':t.status;
+ $('runStatus').textContent=t.stop_requested?'Stopping…':t.phase==='gui'?'Shared GUI active':t.status;
  inputEnabled(t.phase==='waiting'&&t.answer===null&&!t.stop_requested&&!terminalInputSending,false);
+ if(t.phase==='waiting'&&guiActive&&prev?.phase!=='waiting')showTerminal();
  if(innerWidth<=720&&t.phase==='waiting'&&$('workspace').dataset.view==='code')setView('split');
  refreshRunControls();
 }
 function setRunning(activeRun){runBusy=activeRun;refreshRunControls();}
-function clearGUI(){guiActive=false;guiElements={};$('gui').textContent='';showTerminal();$('guiBtn').hidden=true;$('terminalBtn').hidden=true;}
-function showTerminal(){$('gui').classList.remove('show');output.style.display='';$('inputBar').hidden=false;$('consoleTitle').textContent=room?'Shared terminal':'Terminal';$('terminalBtn').hidden=!guiActive;$('guiBtn').hidden=!guiActive;}
-function showGUI(){if(!guiActive)return;output.style.display='none';$('gui').classList.add('show');$('inputBar').hidden=true;$('consoleTitle').textContent='GUI preview';$('guiBtn').hidden=false;$('terminalBtn').hidden=false;}
+function clearGUI(){guiActive=false;guiModel=null;guiElements={};guiSending=false;guiSoloBusy=false;$('gui').textContent='';showTerminal();$('guiBtn').hidden=true;$('terminalBtn').hidden=true;$('mobileOutput').textContent='Console';}
+function showTerminal(){$('gui').classList.remove('show');output.style.display='';$('inputBar').hidden=false;$('queueBox').hidden=iso;$('consoleTitle').textContent=room?'Shared terminal':'Terminal';$('terminalBtn').hidden=!guiActive;$('guiBtn').hidden=!guiActive;}
+function showGUI(){if(!guiActive)return;output.style.display='none';$('gui').classList.add('show');$('inputBar').hidden=true;$('queueBox').hidden=true;$('consoleTitle').textContent=room?'Shared GUI preview':'GUI preview';$('guiBtn').hidden=false;$('terminalBtn').hidden=false;}
 $('terminalBtn').onclick=showTerminal;$('guiBtn').onclick=showGUI;
-function sendGUI(id){if(!worker)return;const values={};for(const [id,e] of Object.entries(guiElements))if(e.tagName==='INPUT')values[id]=e.value;worker.postMessage({type:'guiEvent',id,values});}
+function refreshGUIControls(){
+ if(!guiModel)return;
+ const canAct=room?sharedTerminal?.phase==='gui'&&!sharedTerminal.stop_requested&&!sharedTerminal.gui_event&&!guiSending&&(!localTerminal||localTerminal.phase==='gui'):!runBusy&&!guiSoloBusy;
+ for(const w of guiModel.widgets){const el=guiElements[w.id];if(el&&w.kind==='Button')el.disabled=w.disabled||!canAct;else if(el&&w.kind==='Entry')el.disabled=w.disabled;}
+}
+function guiForPublish(){
+ if(!guiModel)return null;
+ const g={title:guiModel.title,version:guiModel.version,widgets:guiModel.widgets.map(w=>({...w}))};
+ // Bound encoded size; retain the most recent chat output and interactive controls.
+ while(JSON.stringify(g).length>110000){
+  let biggest=null,field='value';
+  for(const w of g.widgets)for(const k of ['value','text'])if(!biggest||w[k].length>biggest[field].length){biggest=w;field=k;}
+  if(!biggest||!biggest[field].length)break;
+  biggest[field]=biggest[field].slice(Math.floor(biggest[field].length/2));
+ }
+ return g;
+}
+function renderGUI(opening=false){
+ if(!guiModel)return;
+ const root=$('gui');guiActive=true;
+ if(opening){root.textContent='';guiElements={};const h=document.createElement('h3');h.id='guiTitle';root.append(h);guiElements._title=h;}
+ guiElements._title.textContent=guiModel.title;
+ const actual=new Set(guiModel.widgets.map(w=>w.id));
+ for(const [id,e] of Object.entries(guiElements))if(id!=='_title'&&!actual.has(id)){e.remove();delete guiElements[id];}
+ for(const w of guiModel.widgets){
+  let el=guiElements[w.id];
+  if(!el||el._guiKind!==w.kind){
+   el?.remove();
+   if(w.kind==='ScrolledText'){el=document.createElement('div');el.className='chat';el.setAttribute('role','log');}
+   else if(w.kind==='Entry'){el=document.createElement('input');el.placeholder='Type your message…';el.autocomplete='off';el.onkeydown=e=>{if(e.key==='Enter'){const btn=guiModel?.widgets.find(x=>x.kind==='Button'&&!guiElements[x.id]?.disabled);if(btn)sendGUI(btn.id);}};}
+   else if(w.kind==='Button'){el=document.createElement('button');el.onclick=()=>sendGUI(w.id);}
+   else el=document.createElement('div');
+   el._guiKind=w.kind;guiElements[w.id]=el;root.append(el);
+  }
+  if(w.kind==='Entry'){if(el._guiStamp!==w.stamp){el.value=w.value;el._guiStamp=w.stamp;}}
+  else{const text=w.kind==='ScrolledText'?w.value:w.text;if(el.textContent!==text){el.textContent=text;if(w.kind==='ScrolledText')el.scrollTop=el.scrollHeight;}}
+ }
+ $('mobileOutput').textContent='Console / GUI';
+ if(opening){showGUI();if(innerWidth<=720)setView('output');}
+ refreshGUIControls();
+}
+function updateGUI(){if(localTerminal){localTerminal.version++;scheduleTerminalPublish(50);}renderGUI();}
+function deliverGUI(event,t){
+ if(!worker||!guiModel||t.guiDispatched===event.id)return;
+ t.guiDispatched=event.id;
+ for(const [id,value] of Object.entries(event.values)){const w=guiModel.widgets.find(w=>w.id===id&&w.kind==='Entry');if(w){w.value=value;w.stamp=++guiModel.version;}}
+ updateGUI();
+ worker.postMessage({type:'guiEvent',id:event.widget,values:event.values,event_id:event.id});
+}
+async function sendGUI(id){
+ if(!guiModel||guiElements[id]?.disabled||guiSending||guiSoloBusy)return;
+ const values={};for(const w of guiModel.widgets)if(w.kind==='Entry'&&!w.disabled){const v=guiElements[w.id].value;if(v.length>4096){toast('GUI input is too long.',true);return;}values[w.id]=v;}
+ if(Object.keys(values).length>32||JSON.stringify(values).length>32768){toast('GUI input is too large.',true);return;}
+ if(!room){if(worker){guiSoloBusy=true;refreshGUIControls();worker.postMessage({type:'guiEvent',id,values});}return;}
+ const run=sharedTerminal;
+ if(!run||run.phase!=='gui'||run.gui_event||run.stop_requested)return;
+ const event_id=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+ guiSending=true;refreshGUIControls();const epoch=roomEpoch;
+ try{
+  const r=await api('terminal/gui-event',{run_id:run.run_id,event_id,widget:id,values});
+  if(epoch!==roomEpoch)return;
+  applyTerminal(r.data.terminal);
+  if(r.status!==200)toast(r.data.error||'GUI action could not be sent.',true);
+ }catch(e){if(epoch===roomEpoch)toast('Could not send GUI action. Check your connection.',true);}
+ finally{if(epoch===roomEpoch){guiSending=false;refreshGUIControls();}}
+}
 function handleGUI(action,p){
- const root=$('gui');if(action==='open'){guiActive=true;root.textContent='';guiElements={};let h=document.createElement('h3');h.textContent=p.title||'Chatbot';h.id='guiTitle';root.append(h);showGUI();if(innerWidth<=720)setView('output');$('stopBtn').disabled=false;}
- else if(action==='title'){$('guiTitle').textContent=p.title;}
- else if(action==='add'){let el;const o=p.options||{};if(p.kind==='ScrolledText'){el=document.createElement('div');el.className='chat';el.setAttribute('role','log');}else if(p.kind==='Entry'){el=document.createElement('input');el.placeholder='Type your message…';el.autocomplete='off';el.onkeydown=e=>{if(e.key==='Enter'){const btn=Object.keys(guiElements).find(id=>guiElements[id].tagName==='BUTTON'&&!guiElements[id].disabled);if(btn)sendGUI(btn);}};}else if(p.kind==='Button'){el=document.createElement('button');el.textContent=o.text||'Send';el.onclick=()=>sendGUI(p.id);}else{el=document.createElement('div');el.textContent=o.text||'';}guiElements[p.id]=el;root.append(el);}
- else if(action==='value'){const e=guiElements[p.id];if(e){if(e.tagName==='INPUT')e.value=p.value;else{e.textContent=p.value;e.scrollTop=e.scrollHeight;}}}
- else if(action==='config'){const e=guiElements[p.id];if(e){if('state'in p.options)e.disabled=p.options.state==='disabled';if('text'in p.options)e.textContent=p.options.text;}}
- else if(action==='destroy'){guiElements[p.id]?.remove();delete guiElements[p.id];}
- else if(action==='close'){clearGUI();setRunning(false);setLocalTerminal('finished','Finished');}
+ if(action==='open'){guiModel={title:String(p.title||'Chatbot').slice(0,200),version:1,widgets:[]};renderGUI(true);if(localTerminal){localTerminal.version++;scheduleTerminalPublish(50);}return;}
+ if(action==='close'){clearGUI();setRunning(false);setLocalTerminal('finished','Finished');return;}
+ if(!guiModel)return;
+ const w=guiModel.widgets.find(x=>x.id===p.id);
+ if(action==='title')guiModel.title=String(p.title).slice(0,200);
+ else if(action==='add'){
+  if(guiModel.widgets.length>=100||!['Entry','Button','Label','ScrolledText'].includes(p.kind))return;
+  const o=p.options||{};guiModel.widgets.push({id:p.id,kind:p.kind,text:String(o.text??(p.kind==='Button'?'Send':'')).slice(0,1000),value:'',disabled:o.state==='disabled',stamp:0});
+ }else if(action==='value'&&w){w.value=String(p.value).slice(-(w.kind==='Entry'?4096:20000));w.stamp=guiModel.version+1;}
+ else if(action==='config'&&w){if('state'in p.options)w.disabled=p.options.state==='disabled';if('text'in p.options)w.text=String(p.options.text).slice(0,1000);}
+ else if(action==='destroy')guiModel.widgets=guiModel.widgets.filter(x=>x.id!==p.id);
+ guiModel.version++;updateGUI();
 }
 $('sendInput').onclick=answer;$('consoleInput').addEventListener('keydown',e=>{if(e.key==='Enter')answer()});
 function spawnWorker(){
- const w=new Worker(new URL('./runner.js',document.baseURI));w.onmessage=e=>{
+ const w=new Worker(new URL('./runner.js?v=shared-gui-1',document.baseURI));w.onmessage=e=>{
   if(w!==worker)return;const m=e.data;
   if(m.type==='output')appendOutput(m.text,m.kind);
   else if(m.type==='status')setLocalTerminal('running',m.text);
   else if(m.type==='input'){
    if(localTerminal){localTerminal.prompt++;setLocalTerminal('waiting','Waiting for input');inputEnabled(false,false);}
    else{inputEnabled(true);$('runStatus').textContent='Waiting for input';}
+   if(guiActive)showTerminal();
    if(innerWidth<=720&&$('workspace').dataset.view==='code')setView('split');
   }else if(m.type==='done'){
-   inputEnabled(false);guiActive=m.gui||guiActive;setRunning(false);setLocalTerminal(m.error?'error':guiActive?'gui':'finished',m.error?'Python error':guiActive?'GUI active':'Finished');
+   inputEnabled(false);if(m.error)clearGUI();setRunning(false);setLocalTerminal(m.error?'error':guiActive?'gui':'finished',m.error?'Python error':guiActive?'GUI active':'Finished');
   }else if(m.type==='files'){
    for(const [p,c] of Object.entries(m.updates))if(Object.hasOwn(files,p)){replaceEditor(p,c);markDirty(p);appendOutput('[Updated '+p+']\n','system');}
   }else if(m.type==='gui')handleGUI(m.action,m.payload);
+  else if(m.type==='guiEventDone'){guiSoloBusy=false;if(localTerminal&&m.event_id===localTerminal.guiDispatched){localTerminal.guiAck=m.event_id;localTerminal.version++;if(guiActive&&localTerminal.phase!=='gui')setLocalTerminal('gui','GUI active');scheduleTerminalPublish(30);}refreshGUIControls();}
  };
  w.onerror=e=>{if(w!==worker)return;appendOutput('Python engine error: '+(e.message||'Unable to load the runtime')+'\n','err');terminateLocal();setLocalTerminal('error','Runtime error');};
  return w;

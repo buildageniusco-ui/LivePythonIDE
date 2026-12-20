@@ -12,12 +12,22 @@ async function terminalState(db,id){
  // Expired execution leases are never allowed to block a new lesson.
  let t=await db.prepare('SELECT * FROM room_terminals WHERE room=?').bind(id).first();
  if(t&&['starting','running','waiting','gui'].includes(t.phase)&&t.lease_until<now){
-  await db.prepare("UPDATE room_terminals SET phase='stopped',status='Runner disconnected',answer=NULL,stop_requested=0,revision=revision+1 WHERE room=? AND run_id=? AND lease_until<? AND phase IN "+runningPhases).bind(id,t.run_id,now).run();
+  await db.prepare("UPDATE room_terminals SET phase='stopped',status='Runner disconnected',answer=NULL,gui='null',gui_event=NULL,stop_requested=0,revision=revision+1 WHERE room=? AND run_id=? AND lease_until<? AND phase IN "+runningPhases).bind(id,t.run_id,now).run();
   t=await db.prepare('SELECT * FROM room_terminals WHERE room=?').bind(id).first();
  }
  if(!t)return null;
- let output=[];try{output=JSON.parse(t.output)}catch{}
- return {run_id:t.run_id,owner:t.owner,owner_name:t.owner_name,path:t.path,phase:t.phase,status:t.status,output,prompt:t.prompt,answer:t.answer,stop_requested:t.stop_requested,clear_requested:t.clear_requested,revision:t.revision};
+ let output=[],gui=null,gui_event=null;try{output=JSON.parse(t.output);gui=JSON.parse(t.gui);gui_event=JSON.parse(t.gui_event||'null')}catch{}
+ return {run_id:t.run_id,owner:t.owner,owner_name:t.owner_name,path:t.path,phase:t.phase,status:t.status,output,gui,gui_event,prompt:t.prompt,answer:t.answer,stop_requested:t.stop_requested,clear_requested:t.clear_requested,revision:t.revision};
+}
+const widgetID=s=>typeof s==='string'&&/^\d{1,10}$/.test(s);
+function validGUI(g){
+ if(g===null||g===undefined)return true;
+ if(!g||typeof g.title!=='string'||g.title.length>200||!Array.isArray(g.widgets)||g.widgets.length>100||!Number.isSafeInteger(g.version)||g.version<1)return false;
+ const seen=new Set();
+ return g.widgets.every(w=>{
+  if(!w||!widgetID(w.id)||seen.has(w.id)||!['Entry','Button','Label','ScrolledText'].includes(w.kind)||typeof w.text!=='string'||w.text.length>1000||typeof w.value!=='string'||w.value.length>20000||typeof w.disabled!=='boolean'||!Number.isSafeInteger(w.stamp)||w.stamp<0)return false;
+  seen.add(w.id);return true;
+ });
 }
 async function terminalRoute(db,id,path,b){
  const now=Date.now(), lease=now+30000;
@@ -26,21 +36,34 @@ async function terminalRoute(db,id,path,b){
   if(!isClient(b.client)||!isClient(b.run_id)||!validPath(b.path)||!b.path.toLowerCase().endsWith('.py')||typeof b.name!=='string'||b.name.length>40)return reply({error:'Invalid terminal request'},400);
   const current=await terminalState(db,id);
   if(current?.run_id===b.run_id&&current.owner===b.client&&['starting','running','waiting','gui'].includes(current.phase))return result();
-  const r=await db.prepare("INSERT INTO room_terminals(room,run_id,owner,owner_name,path,phase,status,output,prompt,answer,stop_requested,clear_requested,revision,lease_until) VALUES(?,?,?,?,?,'starting','Starting Python…','[]',0,NULL,0,0,1,?) ON CONFLICT(room) DO UPDATE SET run_id=excluded.run_id,owner=excluded.owner,owner_name=excluded.owner_name,path=excluded.path,phase=excluded.phase,status=excluded.status,output='[]',prompt=0,answer=NULL,stop_requested=0,clear_requested=0,revision=room_terminals.revision+1,lease_until=excluded.lease_until WHERE room_terminals.phase NOT IN "+runningPhases+" OR room_terminals.lease_until<?").bind(id,b.run_id,b.client,b.name.trim()||'Partner',b.path,lease,now).run();
+  const r=await db.prepare("INSERT INTO room_terminals(room,run_id,owner,owner_name,path,phase,status,output,prompt,answer,stop_requested,clear_requested,revision,lease_until) VALUES(?,?,?,?,?,'starting','Starting Python…','[]',0,NULL,0,0,1,?) ON CONFLICT(room) DO UPDATE SET run_id=excluded.run_id,owner=excluded.owner,owner_name=excluded.owner_name,path=excluded.path,phase=excluded.phase,status=excluded.status,output='[]',prompt=0,answer=NULL,gui='null',gui_event=NULL,gui_last_event=NULL,stop_requested=0,clear_requested=0,revision=room_terminals.revision+1,lease_until=excluded.lease_until WHERE room_terminals.phase NOT IN "+runningPhases+" OR room_terminals.lease_until<?").bind(id,b.run_id,b.client,b.name.trim()||'Partner',b.path,lease,now).run();
   return r.meta.changes?result():result(409,'A Python program is already running in this room.');
  }
  if(!isClient(b.run_id))return reply({error:'Invalid run ID'},400);
  if(path==='/api/terminal/update'){
   if(!isClient(b.client)||!terminalPhases.has(b.phase)||typeof b.status!=='string'||b.status.length>200||!Number.isSafeInteger(b.prompt)||b.prompt<0||!Array.isArray(b.output)||b.output.length>500||b.output.some(x=>!x||typeof x.text!=='string'||!['out','err','input','system'].includes(x.kind)))return reply({error:'Invalid terminal update'},400);
   const encoded=JSON.stringify(b.output);if(encoded.length>120000)return reply({error:'Terminal output too large'},413);
+  if(!validGUI(b.gui)||(b.gui_ack!=null&&!isClient(b.gui_ack)))return reply({error:'Invalid GUI update'},400);
+  const gui=JSON.stringify(b.gui??null);if(gui.length>120000)return reply({error:'GUI preview too large'},413);
   // Preserve an answer that arrived while the runner was publishing the same prompt.
-  const r=await db.prepare("UPDATE room_terminals SET phase=?,status=?,output=?,answer=CASE WHEN ?='waiting' AND prompt=? THEN answer ELSE NULL END,prompt=?,stop_requested=CASE WHEN ? IN "+runningPhases+" THEN stop_requested ELSE 0 END,revision=revision+1,lease_until=? WHERE room=? AND run_id=? AND owner=? AND phase IN "+runningPhases+" AND lease_until>=? AND prompt<=?").bind(b.phase,b.status,encoded,b.phase,b.prompt,b.prompt,b.phase,lease,id,b.run_id,b.client,now,b.prompt).run();
+  const r=await db.prepare("UPDATE room_terminals SET phase=?,status=?,output=?,gui=CASE WHEN ? IN "+runningPhases+" THEN ? ELSE 'null' END,gui_event=CASE WHEN ? NOT IN "+runningPhases+" OR json_extract(gui_event,'$.id')=? THEN NULL ELSE gui_event END,answer=CASE WHEN ?='waiting' AND prompt=? THEN answer ELSE NULL END,prompt=?,stop_requested=CASE WHEN ? IN "+runningPhases+" THEN stop_requested ELSE 0 END,revision=revision+1,lease_until=? WHERE room=? AND run_id=? AND owner=? AND phase IN "+runningPhases+" AND lease_until>=? AND prompt<=?").bind(b.phase,b.status,encoded,b.phase,gui,b.phase,b.gui_ack??null,b.phase,b.prompt,b.prompt,b.phase,lease,id,b.run_id,b.client,now,b.prompt).run();
   return r.meta.changes?result():result(409,'The shared execution has ended or moved to another device.');
  }
  if(path==='/api/terminal/input'){
   if(!Number.isSafeInteger(b.prompt)||b.prompt<1||typeof b.text!=='string'||new TextEncoder().encode(b.text).length>65536)return reply({error:'Invalid terminal input'},400);
   const r=await db.prepare("UPDATE room_terminals SET answer=?,revision=revision+1 WHERE room=? AND run_id=? AND phase='waiting' AND prompt=? AND answer IS NULL AND lease_until>=?").bind(b.text,id,b.run_id,b.prompt,now).run();
   return r.meta.changes?result():result(409,'That prompt has already been answered or closed.');
+ }
+ if(path==='/api/terminal/gui-event'){
+  if(!isClient(b.event_id)||!widgetID(b.widget)||!b.values||Array.isArray(b.values)||typeof b.values!=='object'||Object.keys(b.values).length>32||Object.entries(b.values).some(([k,v])=>!widgetID(k)||typeof v!=='string'||v.length>4096)||JSON.stringify(b.values).length>32768)return reply({error:'Invalid GUI interaction'},400);
+  const current=await db.prepare('SELECT run_id,phase,gui,gui_last_event,gui_event,lease_until,stop_requested FROM room_terminals WHERE room=?').bind(id).first();
+  if(!current||current.run_id!==b.run_id||current.phase!=='gui'||current.lease_until<now||current.stop_requested)return result(409,'The GUI is no longer active.');
+  if(current.gui_last_event===b.event_id)return result();
+  const model=JSON.parse(current.gui||'null');
+  if(!model?.widgets.some(w=>w.id===b.widget&&w.kind==='Button'&&!w.disabled)||Object.keys(b.values).some(k=>!model.widgets.some(w=>w.id===k&&w.kind==='Entry'&&!w.disabled)))return result(409,'The GUI changed. Try again.');
+  const event=JSON.stringify({id:b.event_id,widget:b.widget,values:b.values});
+  const r=await db.prepare("UPDATE room_terminals SET gui_event=?,gui_last_event=?,revision=revision+1 WHERE room=? AND run_id=? AND phase='gui' AND lease_until>=? AND stop_requested=0 AND gui_event IS NULL AND gui=?").bind(event,b.event_id,id,b.run_id,now,current.gui).run();
+  return r.meta.changes?result():result(409,'Another GUI action is processing. Try again.');
  }
  if(path==='/api/terminal/stop'){
   const r=await db.prepare("UPDATE room_terminals SET stop_requested=1,revision=revision+1 WHERE room=? AND run_id=? AND phase IN "+runningPhases+" AND lease_until>=?").bind(id,b.run_id,now).run();

@@ -3,7 +3,7 @@ let py=null, currentFiles={}, running=false, gui=false, sab=null, lineQueue=[], 
 const CDN='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 const emit=(type,details={})=>postMessage({type,...details});
 const write=(text,kind='out')=>emit('output',{text:String(text),kind});
-const guiEvent=(action,payload)=>{gui=true;emit('gui',{action,payload:JSON.parse(payload)});};
+const guiEvent=(action,payload)=>{if(action==='open')gui=true;else if(action==='close')gui=false;emit('gui',{action,payload:JSON.parse(payload)});};
 const readInput=()=>{
  if(sab){
    const control=new Int32Array(sab,0,2);const bytes=new Uint8Array(sab,8);
@@ -56,11 +56,13 @@ class _Widget:
         _emit("add", id=self.id, kind=type(self).__name__, options=kw)
     def pack(self, **kw): return None
     def config(self, **kw):
-        self.kw.update(kw)
         if "command" in kw: self.command = kw.pop("command")
+        self.kw.update(kw)
         _emit("config", id=self.id, options=kw)
     configure = config
-    def destroy(self): _emit("destroy", id=self.id)
+    def destroy(self):
+        _tk_state.pop(self.id, None)
+        _emit("destroy", id=self.id)
 class Tk:
     def __init__(self): _emit("open", title="Chatbot")
     def title(self, text): _emit("title", title=str(text))
@@ -95,7 +97,7 @@ def _ide_callback(widget_id, values_json):
     for id, value in json.loads(values_json).items():
         if id in _tk_state: _tk_state[id].value = value
     w = _tk_state.get(widget_id)
-    if w and w.command: w.command()
+    if w and w.command and w.kw.get('state') != 'disabled': w.command()
 `;
 async function installNltk(){
  if(py.runPython('import sys; "nltk" in sys.modules')) return;
@@ -160,7 +162,7 @@ onmessage=async ev=>{
    finally {scope.destroy();}
    changedFiles();emit('done',{gui});
   }catch(e){write(String(e)+'\n','err');emit('done',{gui:false,error:true});}finally{running=false;}
- }else if(m.type==='guiEvent' && py && gui){
-  try{const f=py.globals.get('_ide_callback');try{f(m.id,JSON.stringify(m.values||{}));}finally{f.destroy();}changedFiles();}catch(e){write(String(e)+'\n','err');}
+ }else if(m.type==='guiEvent'){
+  try{if(!py||!gui)return;const f=py.globals.get('_ide_callback');try{f(m.id,JSON.stringify(m.values||{}));}finally{f.destroy();}changedFiles();}catch(e){write(String(e)+'\n','err');}finally{emit('guiEventDone',{event_id:m.event_id});}
  }
 };
