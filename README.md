@@ -31,7 +31,7 @@ Python runs in each browser, requiring internet access to load the runtime initi
 
 ## Web projects (HTML, CSS and JavaScript)
 
-Open or create `index.html`, `style.css` and `script.js`. Reference CSS using `<link rel="stylesheet" href="style.css">` and JavaScript using `<script src="script.js" defer></script>`. Click **Run preview** from an HTML, CSS or JS file. The Web preview displays the rendered, interactive page in the output panel. Use Reload or opt into Auto refresh for live source changes, and expand JavaScript console to view logs and errors. Phones switch to full preview automatically. Both room members can preview the shared project independently; interactions within the webpage are not synchronized.
+Open or create `index.html`, `style.css` and `script.js`. Reference CSS using `<link rel="stylesheet" href="style.css">` and JavaScript using `<script src="script.js" defer></script>`. Click **Run preview** from an HTML, CSS or JS file. The Web preview displays the rendered, interactive page in the output panel. Use Run preview to reload, Stop preview to close it, or opt into Auto refresh for live source changes, and expand JavaScript console to view logs and errors. Phones switch to full preview automatically. Both room members can preview the shared project independently; interactions within the webpage are not synchronized.
 
 The sandboxed browser preview supports plain client-side projects, local stylesheet and classic script links (including deferred scripts). It does not provide npm, a development server, backend services or a module bundler; relative JavaScript module imports and local fetch requests are not supported. External resources depend on browser cross-origin policies.
 
