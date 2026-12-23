@@ -240,7 +240,7 @@ function showModal(content){$('dialog').innerHTML=content;$('modal').classList.a
 function closeModal(){$('modal').classList.remove('show');}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!conflict)closeModal()});
 let roomTransport;
-function getRoomTransport(){return roomTransport||(roomTransport=import('./firebase-room.mjs').catch(e=>{roomTransport=null;throw e;}));}
+function getRoomTransport(){return roomTransport||(roomTransport=import('./firebase-room.mjs?v=20261223-2').catch(e=>{roomTransport=null;throw e;}));}
 async function api(path,body,token=room){let timer;try{return await Promise.race([getRoomTransport().then(m=>m.api(path,body,token)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Firebase connection timed out. Check your connection and try again.')),22000);})]);}finally{clearTimeout(timer);}}
 function stopRoomTransport(token){if(roomTransport)roomTransport.then(m=>m.leaveRoom(token)).catch(()=>{});}
 function displayRoomCode(code){if(code.length===5)return code;return code.replace(/(.{4})(?=.)/g,'$1-');}
@@ -605,7 +605,7 @@ function handleGUI(action,p){
 }
 $('sendInput').onclick=answer;$('consoleInput').addEventListener('keydown',e=>{if(e.key==='Enter')answer()});
 function spawnWorker(){
- const w=new Worker(new URL('./runner.js?v=shared-gui-1',document.baseURI));w.onmessage=e=>{
+ const w=new Worker(new URL('./runner.js?v=20261223-2?v=shared-gui-1',document.baseURI));w.onmessage=e=>{
   if(w!==worker)return;const m=e.data;
   if(m.type==='output')appendOutput(m.text,m.kind);
   else if(m.type==='status')setLocalTerminal('running',m.text);
