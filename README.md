@@ -1,6 +1,6 @@
 # Live Python IDE • Build A Genius
 
-A browser-based collaborative Python editor for phones, tablets and computers. The workspace starts empty: open local Python files or create a file. Create a private 12-character room code and share it for live code editing. In a live room either participant can run a program; both see the same terminal output, can answer interactive input prompts, and can request Stop. Only one browser executes the room’s program at a time. Supported Tkinter GUIs are mirrored to both devices, including phone previews; either participant can type into Entry widgets and submit button actions. Submitted inputs and resulting GUI changes are synchronized; unsubmitted text is a local draft. Both can download individual files or a project ZIP. Select a file and click **Delete file**, then confirm. A room deletion is synchronized to both devices; a solo deletion affects only the current workspace. Conflicting unsaved edits can be downloaded or restored explicitly. Solo workspaces remain independent.
+A browser-based collaborative Python editor for phones, tablets and computers. The workspace starts empty: open local Python files or create a file. Create a private 5-character room code and share it for live code editing. In a live room either participant can run a program; both see the same terminal output, can answer interactive input prompts, and can request Stop. Only one browser executes the room’s program at a time. Supported Tkinter GUIs are mirrored to both devices, including phone previews; either participant can type into Entry widgets and submit button actions. Submitted inputs and resulting GUI changes are synchronized; unsubmitted text is a local draft. Both can download individual files or a project ZIP. Select a file and click **Delete file**, then confirm. A room deletion is synchronized to both devices; a solo deletion affects only the current workspace. Conflicting unsaved edits can be downloaded or restored explicitly. Solo workspaces remain independent.
 
 ## Hosting
 
@@ -22,6 +22,8 @@ The frontend is static and intended for `https://buildagenius.com/LIVEIDE/` (Blu
 - `backend/migrations/0002_file_deletion.sql`: adds versioned file deletion.
 - `backend/migrations/0003_shared_gui.sql`: adds shared GUI snapshots and an acknowledged interaction queue.
 - `backend/wrangler.toml`: example worker configuration. Replace the placeholder D1 database ID with your own if deploying a separate backend; apply all migrations in sequence and update `API_BASE` in `index.html`.
+
+Any file extension can be uploaded; binary files are preserved byte-for-byte in downloads and Python. Images and other local media can be referenced in HTML and CSS previews. Each upload is limited to 2 MiB, subject to browser device storage and the shared Firebase state limit (1.5 million encoded characters including metadata). Large shared projects may need smaller/compressed images. Five-character codes are easier to guess than older twelve-character codes; do not share sensitive files. Existing twelve-character codes remain joinable.
 
 No lesson files are preloaded. No room access tokens, passwords or server credentials are included. Room codes grant access to the shared code, so share them only with intended participants.
 

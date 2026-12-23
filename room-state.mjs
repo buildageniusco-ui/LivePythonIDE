@@ -1,12 +1,12 @@
 // A deterministic shared-room protocol. Firebase stores the entire state as a
 // JSON string so each mutation has one atomic compare-and-set transaction.
-export const CODE_RE=/^[A-Z2-9]{12}$/;
+export const CODE_RE=/^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/;
 export const MAX_STATE=1500000;
 const phases=new Set(['starting','running','waiting','gui','finished','error','stopped']);
 const running=new Set(['starting','running','waiting','gui']);
 const isClient=s=>typeof s==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(s);
-const validPath=p=>typeof p==='string'&&p.length<=140&&/^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md|html?|css|js|mjs)$/i.test(p);
-const validContent=s=>typeof s==='string'&&s.length<=125000;
+const validPath=p=>typeof p==='string'&&p.length<=140&&p.split('/').every(x=>x&&x!=='.'&&x!=='..'&&x.trim()===x&&!/[\\\x00-\x1f\x7f]/u.test(x))&&!['__proto__','constructor','prototype'].includes(p);
+const validContent=s=>typeof s==='string'&&s.length<=1200000;
 const widgetID=s=>typeof s==='string'&&/^\d{1,10}$/.test(s);
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const encodedLength=x=>JSON.stringify(x).length;

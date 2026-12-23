@@ -57,3 +57,14 @@ test('GUI actions are queued once and acknowledgement clears them',()=>{
  s=run(s,'terminal/update',{...b,gui_ack:'event-123'}).state;
  assert.equal(s.terminal.gui_event,null);
 });
+test('arbitrary safe names, binary payloads, existing and short room codes',async()=>{
+ const {CODE_RE}=await import('./room-state.mjs');
+ assert.ok(CODE_RE.test('A7K9M'));assert.ok(CODE_RE.test('ABCDEFGHJK23'));assert.ok(!CODE_RE.test('ABCD'));
+ const bytes='\u0000liveide-b64:iVBORw0KGgo=';
+ const s=createState({'photo.png':bytes,'file with spaces.zip':bytes,'README':'hello','图像.jpg':bytes});
+ assert.equal(decodeState(JSON.stringify(s)).files[0].content,bytes);
+ assert.equal(run(s,'edit',{path:'icon.ico',content:bytes,revision:0}).status,200);
+ assert.throws(()=>createState({'../photo.png':bytes}));
+ assert.throws(()=>createState({'constructor':bytes}));
+ assert.throws(()=>createState({'huge.bin':'x'.repeat(1200001)}));
+});

@@ -8,7 +8,7 @@
 
 .empty-files{color:var(--muted);font-size:13px;line-height:1.55;padding:8px 10px;margin:0}.editor-empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#0f1725}.editor-empty h2{font-size:20px;margin:0 0 8px}.editor-empty p{color:var(--muted);margin:0 0 16px}.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.workspace[data-preview=web] .console{width:46%}.console-head{flex-wrap:wrap}.console-head strong{min-width:90px}.console-head button.selected{color:var(--green);border-color:#458673;background:#1f3c41}.web-panel{display:flex;flex:1;min-height:0;flex-direction:column;background:#fafafa;color:#1c2836}.web-options{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#101a29;color:var(--muted);border-bottom:1px solid var(--border);padding:5px 9px;font-size:12px;min-height:31px}.web-options label{display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--text)}.web-options input{accent-color:var(--green);width:15px;height:15px;margin:0}.web-panel iframe{width:100%;min-height:0;flex:1;border:none;background:white;display:block;color-scheme:light}.web-logs{background:var(--bg);color:var(--muted);border-top:1px solid var(--border);padding:7px 9px;font-size:12px;flex-shrink:0;max-height:42%;overflow:auto}.web-logs summary{cursor:pointer}.web-logs pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font:12px/1.5 var(--mono);margin:6px 0 0;max-height:150px;overflow:auto}.web-logs.error summary{color:var(--red)}.file .type.html{color:#f2a578}.file .type.css{color:#91b7ff}.file .type.js{color:#fcdf85}.tok-tag{color:#e6a0c9}.tok-attr{color:#a9c9fc}.tok-prop{color:#7cddd2}@media(max-width:720px){.workspace[data-preview=web] .console{width:100%!important}.console-head strong{min-width:76px}.console-head button{padding:5px 6px;font-size:11px}.web-options{font-size:12px}.web-logs pre{max-height:92px}} .explorer-actions{display:flex;align-items:center;gap:3px}.group{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 8px;min-height:35px}.trash-button{width:30px;height:30px;min-width:30px;flex:none;padding:5px!important;display:inline-flex;align-items:center;justify-content:center;color:#9eacc1;border-color:transparent;background:transparent}.trash-button:hover:not(:disabled),.trash-button:focus-visible{color:var(--red);background:#482b3a;border-color:#6b3745}.trash-icon{position:relative;display:block;width:10px;height:11px;border:1.4px solid currentColor;border-top:none;border-radius:0 0 2px 2px;margin-top:4px;box-sizing:border-box;background:linear-gradient(90deg,transparent 28%,currentColor 28%,currentColor 40%,transparent 40%,transparent 60%,currentColor 60%,currentColor 72%,transparent 72%) center/7px 6px no-repeat}.trash-icon::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;border-top:1.4px solid currentColor;border-radius:2px}.trash-icon::after{content:"";position:absolute;left:2px;right:2px;top:-6px;height:3px;border:1.4px solid currentColor;border-bottom:0;border-radius:2px 2px 0 0}.delete-list{max-height:145px;overflow:auto;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font:12px/1.6 var(--mono);overflow-wrap:anywhere;color:var(--muted)}.sidebar-title .trash-button{font-size:12px}@media(max-width:720px){.trash-button{width:34px;height:34px;min-width:34px}.group{min-height:40px}}</style><script src="./coi-sw.js"></script></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div><strong>Python Live</strong><small>Build A Genius</small></div></div><div class="room"><span class="roomstatus" id="roomStatus"><span class="dot"></span><span>Solo workspace</span></span><button id="roomBtn" class="primary">Create room</button><button id="joinBtn">Join</button><button id="shareBtn" hidden>Room code</button><button class="subtle" id="leaveBtn" hidden>Leave</button></div></header>
-<nav class="toolbar" aria-label="Editor tools"><button id="filesBtn" class="mobile-files">☰ Files</button><button id="runBtn" class="primary run" disabled>▶ Run</button><button id="stopBtn" class="danger" disabled>■ Stop</button><span class="separator"></span><button id="newBtn">＋ New file</button><button id="uploadBtn">Open files</button><input id="fileInput" type="file" accept=".py,.json,.txt,.csv,.md,.html,.htm,.css,.js,.mjs" multiple><button id="downloadBtn" disabled>↓ Download file</button><button id="deleteBtn" class="danger" disabled>Delete file</button><button class="download-full" id="zipBtn" disabled>↓ Project ZIP</button><span class="spacer"></span><span class="font-control"><button id="fontDown" aria-label="Smaller editor text">A−</button><button id="fontUp" aria-label="Larger editor text">A+</button></span><button id="helpBtn" class="subtle desktop-info">? Help</button></nav>
+<nav class="toolbar" aria-label="Editor tools"><button id="filesBtn" class="mobile-files">☰ Files</button><button id="runBtn" class="primary run" disabled>▶ Run</button><button id="stopBtn" class="danger" disabled>■ Stop</button><span class="separator"></span><button id="newBtn">＋ New file</button><button id="uploadBtn">Open files</button><input id="fileInput" type="file" multiple><button id="downloadBtn" disabled>↓ Download file</button><button id="deleteBtn" class="danger" disabled>Delete file</button><button class="download-full" id="zipBtn" disabled>↓ Project ZIP</button><span class="spacer"></span><span class="font-control"><button id="fontDown" aria-label="Smaller editor text">A−</button><button id="fontUp" aria-label="Larger editor text">A+</button></span><button id="helpBtn" class="subtle desktop-info">? Help</button></nav>
 <div class="mobile-switch"><button data-view="split" class="sel">Split view</button><button data-view="code">Editor</button><button id="mobileOutput" data-view="output">Console</button></div>
 <main class="workspace" id="workspace" data-view="split">
 <aside class="sidebar" id="sidebar"><div class="sidebar-title"><span>Explorer</span><span class="explorer-actions"><button class="subtle trash-button" id="deleteAllBtn" aria-label="Delete all workspace files" aria-keyshortcuts="Alt+Shift+X" title="Delete all files (Alt + Shift + X)" disabled><span class="trash-icon" aria-hidden="true"></span></button><button class="subtle" id="closeFiles" aria-label="Close explorer">✕</button></span></div><div class="filelist" id="fileList"></div><div class="sidebar-foot"><strong>Your workspace</strong><br>Open or create your own files at any time.</div></aside>
@@ -21,13 +21,30 @@
 <script>
 const $=id=>document.getElementById(id), editor=$('editor'), output=$('output'), lines=$('lines'), high=$('highlight');
 const formerStarterHashes={};
-const safePath=p=>typeof p==='string'&&p.length<=140&&/^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md|html?|css|js|mjs)$/i.test(p);
-const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const safePath=p=>typeof p==='string'&&p.length<=140&&p.split('/').every(x=>x&&x!=='.'&&x!=='..'&&x.trim()===x&&!/[\\\x00-\x1f\x7f]/u.test(x))&&!['__proto__','constructor','prototype'].includes(p);
+const BINARY='\u0000liveide-b64:';
+const isBinary=v=>typeof v==='string'&&v.startsWith(BINARY);
+const assetBytes=v=>isBinary(v)?Uint8Array.from(atob(v.slice(BINARY.length)),c=>c.charCodeAt(0)):new TextEncoder().encode(v);
+const assetMimes=Object.assign(Object.create(null),{png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',ico:'image/x-icon',avif:'image/avif',bmp:'image/bmp',apng:'image/apng',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf',pdf:'application/pdf',json:'application/json',txt:'text/plain',css:'text/css',html:'text/html',js:'text/javascript'});
+const assetMime=p=>assetMimes[extension(p)]||'application/octet-stream';
+function encodeUpload(bytes,p){
+ try{const t=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);if(!t.includes('\0')&&(!assetMime(p).startsWith('image/')||extension(p)==='svg'))return t;}catch{}
+ let raw='';for(let i=0;i<bytes.length;i+=32768)raw+=String.fromCharCode(...bytes.subarray(i,i+32768));return BINARY+btoa(raw);
+}
+const assetURL=(p,v)=>isBinary(v)?'data:'+assetMime(p)+';base64,'+v.slice(BINARY.length):webDataURL(assetMime(p),v);
+const binaryPanel=document.createElement('div');binaryPanel.style.cssText='position:absolute;inset:0;background:#0f1725;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:20px;overflow:auto;text-align:center;z-index:3';$('editorStage').append(binaryPanel);
+function showBinary(p){
+ binaryPanel.replaceChildren();const binary=isBinary(files[p]);binaryPanel.style.display=binary?'flex':'none';if(!binary)return;
+ const label=document.createElement('div');label.textContent=p+' · '+Math.ceil(assetBytes(files[p]).length/1024)+' KB · Binary file';binaryPanel.append(label);
+ if(assetMime(p).startsWith('image/')){const img=document.createElement('img');img.alt=p;img.style.cssText='max-width:100%;max-height:75%;object-fit:contain';img.src=assetURL(p,files[p]);binaryPanel.append(img);}
+ const b=document.createElement('button');b.textContent='Download file';b.onclick=()=>download(p.split('/').pop(),files[p],assetMime(p));binaryPanel.append(b);
+}
+const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const parse=(s,d)=>{try{return JSON.parse(s)||d}catch{return d}};
 let files={},baselines={},revisions={},dirty=new Set(),deletedFiles=new Set(),deleteInFlight=false,active='',room='',client=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now(),name=storage.get('pylive-name')||'Partner',syncBusy=false,connected=false,heartbeatAt=0,partner=null,follow=false,conflict=null,roomEpoch=0,timer=null,toastTimer=null;
-const extension=p=>(p.split('.').pop()||'').toLowerCase();
+const extension=p=>{const n=p.split('/').pop();return n.includes('.')?n.split('.').pop().toLowerCase():'';};
 const isHTML=p=>/\.html?$/i.test(p),isWeb=p=>/\.(html?|css|js|mjs)$/i.test(p),isPython=p=>/\.py$/i.test(p);
-const fileType=p=>isPython(p)?'PY':isHTML(p)?'HTML':extension(p)==='css'?'CSS':/\.m?js$/i.test(p)?'JS':extension(p)==='json'?'{}':extension(p).toUpperCase();
+const fileType=p=>isPython(p)?'PY':isHTML(p)?'HTML':extension(p)==='css'?'CSS':/\.m?js$/i.test(p)?'JS':extension(p)==='json'?'{}':(extension(p).toUpperCase()||'FILE');
 let webPath='',webMode='terminal',webTimer=null,webNonce='',webLogs=[],webErrors=0,webNeedsReload=false;
 let worker=null,runBusy=false,sab=null,waiting=false,guiActive=false,guiElements={},guiModel=null,guiSending=false,guiSoloBusy=false,font=15;
 const iso=typeof SharedArrayBuffer!=='undefined'&&crossOriginIsolated;
@@ -35,8 +52,9 @@ $('queueBox').hidden=iso;
 function toast(message,error=false){const e=$('toast');e.textContent=message;e.className='toast show'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.className='toast',4000);}
 function setSaved(text){$('savedStatus').textContent=text;}
 function saveLocal(){
- storage.set('pylive-'+(room||'solo'),JSON.stringify({files,baselines,revisions,dirty:[...dirty],deleted:[...deletedFiles],active}));
- if(!room)setSaved(Object.keys(files).length?'Saved locally':'No files');
+ const ok=storage.set('pylive-'+(room||'solo'),JSON.stringify({files,baselines,revisions,dirty:[...dirty],deleted:[...deletedFiles],active}));
+ if(!ok){setSaved('Device storage full · download ZIP');return false;}
+ if(!room)setSaved(Object.keys(files).length?'Saved locally':'No files');return true;
 }
 function markDirty(p){noteWebChange(p);if(room){dirty.add(p);setSaved('Saving…');scheduleSync(180);}saveLocal();}
 function html(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -48,7 +66,7 @@ function colorWebCode(s,ext){
  while((m=re.exec(s))){const t=m[0];res+=html(s.slice(last,m.index));let k=/^(<!--|\/\/|\/\*)/.test(t)?'comment':/^["'`]/.test(t)?'str':/^[0-9#]/.test(t)?'num':/html?/.test(ext)?(/^[<>/]/.test(t)?'tag':'attr'):ext==='css'?'prop':'key';res+='<span class="tok-'+k+'">'+html(t)+'</span>';last=re.lastIndex;}
  return res+html(s.slice(last))+'\n';
 }
-function htmlPages(){return Object.keys(files).filter(isHTML).sort((a,b)=>a.localeCompare(b));}
+function htmlPages(){return Object.keys(files).filter(p=>isHTML(p)&&!isBinary(files[p])).sort((a,b)=>a.localeCompare(b));}
 function chooseWebEntry(p=''){
  if(isHTML(p)&&Object.hasOwn(files,p))return p;
  const slash=p.lastIndexOf('/'),folder=slash>=0?p.slice(0,slash+1):'';
@@ -76,7 +94,7 @@ function showWeb(){
  refreshRunControls();if(innerWidth<=720)setView('output');
 }
 function noteWebChange(p){
- if(!webPath||!isWeb(p))return;
+ if(!webPath)return;
  if(!Object.hasOwn(files,webPath)){resetWeb();return;}
  webNeedsReload=true;$('webStatus').textContent='Changes available';
  if($('webAuto').checked){clearTimeout(webTimer);webTimer=setTimeout(()=>runWebPreview(webPath,false),550);}
@@ -114,11 +132,19 @@ function buildPreviewDocument(path,snapshot,nonce){
   if(seen.has(file))return '';
   if(seen.size>5||(cssBytes+=String(snapshot[file]).length)>1000000){warnings.push('Stylesheet import limit reached: '+file);return '';}
   const chain=new Set(seen);chain.add(file);
-  return String(snapshot[file]).replace(/@import\s+(?:url\(\s*)?(?:(["'])(.*?)\1|([^\s;)]+))\s*\)?/gi,(match,quote,quoted,bare)=>{
+  const expanded=String(snapshot[file]).replace(/@import\s+(?:url\(\s*)?(?:(["'])(.*?)\1|([^\s;)]+))\s*\)?/gi,(match,quote,quoted,bare)=>{
    const ref=quoted??bare,linked=resolveWebPath(ref,file);if(linked===null)return match;
    if(!Object.hasOwn(snapshot,linked)||extension(linked)!=='css'){warnings.push('Missing stylesheet: '+ref);return '@import url("data:text/css,")';}
    if(chain.has(linked)){warnings.push('Circular CSS import: '+linked);return '@import url("data:text/css,")';}
    return '@import url("'+webDataURL('text/css',cssContent(linked,chain)).replace(/"/g,'%22')+'") ';
+  });
+  return rewriteCSS(expanded,file);
+ }
+ function rewriteCSS(css,from){
+  return css.replace(/url\(\s*(?:(["'])(.*?)\1|([^\s)]+))\s*\)/gi,(match,q,quoted,bare)=>{
+   const ref=quoted??bare,linked=resolveWebPath(ref,from);
+   if(linked===null||!Object.hasOwn(snapshot,linked))return match;
+   return 'url("'+assetURL(linked,snapshot[linked]).replace(/"/g,'%22')+'")';
   });
  }
  for(const link of Array.from(parsed.querySelectorAll('link[href]'))){
@@ -134,6 +160,17 @@ function buildPreviewDocument(path,snapshot,nonce){
    script.setAttribute('src',webDataURL('text/javascript',snapshot[linked]));script.removeAttribute('integrity');script.removeAttribute('crossorigin');
   }else{script.remove();warnings.push('Missing script: '+ref);}
  }
+ for(const el of Array.from(parsed.querySelectorAll('img[src],input[type=image][src],audio[src],video[src],source[src],track[src],video[poster],link[rel~=icon][href]'))){
+  for(const attr of ['src','poster','href'])if(el.hasAttribute(attr)){
+   const ref=el.getAttribute(attr),linked=resolveWebPath(ref,path);if(linked!==null&&Object.hasOwn(snapshot,linked))el.setAttribute(attr,assetURL(linked,snapshot[linked]));
+  }
+ }
+ for(const el of parsed.querySelectorAll('[srcset]')){
+  const raw=el.getAttribute('srcset');if(/data:/i.test(raw))continue;
+  el.setAttribute('srcset',raw.split(',').map(part=>{const m=part.trim().match(/^(\S+)(.*)$/);if(!m)return part;const linked=resolveWebPath(m[1],path);return linked!==null&&Object.hasOwn(snapshot,linked)?assetURL(linked,snapshot[linked])+m[2]:part;}).join(', '));
+ }
+ for(const el of parsed.querySelectorAll('style'))el.textContent=rewriteCSS(el.textContent,path);
+ for(const el of parsed.querySelectorAll('[style]'))el.setAttribute('style',rewriteCSS(el.getAttribute('style'),path));
  return {source:'<!doctype html>\n'+parsed.documentElement.outerHTML,warnings};
 }
 function writeWebLog(level,message){
@@ -150,7 +187,7 @@ globalThis.addEventListener?.('message',event=>{
  writeWebLog(event.data.level,event.data.text);
 });
 function runWebPreview(path=chooseWebEntry(active),reveal=true){
- if(!path||!Object.hasOwn(files,path)||!isHTML(path)){toast('Open or create an HTML file to preview your web project.',true);return;}
+ if(!path||!Object.hasOwn(files,path)||!isHTML(path)||isBinary(files[path])){toast('Open or create an HTML file to preview your web project.',true);return;}
  clearTimeout(webTimer);webTimer=null;webPath=path;webNeedsReload=false;
  webNonce=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
  webLogs=[];webErrors=0;$('webLogs').textContent='';$('webLogCount').textContent='';$('webLogsPanel').classList.remove('error');$('webStatus').textContent='Loading preview…';
@@ -180,18 +217,18 @@ function renderFiles(){
 }
 function selectFile(p){
  const has=typeof p==='string'&&Object.hasOwn(files,p);
- active=has?p:'';editor.value=has?files[p]:'';editor.disabled=!has||deleteInFlight;editor.scrollTop=0;editor.scrollLeft=0;editor.setSelectionRange(0,0);
+ active=has?p:'';const binary=has&&isBinary(files[p]);editor.value=has&&!binary?files[p]:'';editor.disabled=!has||binary||deleteInFlight;showBinary(active);editor.scrollTop=0;editor.scrollLeft=0;editor.setSelectionRange(0,0);
  $('activeTab').textContent=has?fileType(p)+'  '+p:'No file open';
- $('fileInfo').textContent=has?(isPython(p)?'Python':isHTML(p)?'HTML':/\.m?js$/i.test(p)?'JavaScript':extension(p).toUpperCase())+' · UTF-8':'';
+ $('fileInfo').textContent=has?(isPython(p)?'Python':isHTML(p)?'HTML':/\.m?js$/i.test(p)?'JavaScript':extension(p).toUpperCase())+(binary?' · Binary':' · UTF-8'):'';
  refreshRunControls();$('downloadBtn').disabled=!has;$('deleteBtn').disabled=!has||deleteInFlight;
  $('editorEmpty').hidden=has;
- document.querySelectorAll('[data-insert]').forEach(b=>b.disabled=!has);
+ document.querySelectorAll('[data-insert]').forEach(b=>b.disabled=!has||binary);
  renderFiles();refreshEditor();saveLocal();heartbeatAt=0;if(room)scheduleSync(20);
 }
-function replaceEditor(p,value){const changed=files[p]!==value;files[p]=value;if(changed)noteWebChange(p);if(p===active&&editor.value!==value){const old=editor.value;const start=editor.selectionStart,end=editor.selectionEnd;const change=delta(old,value);let adjust=i=>i<=change.start?i:i>=change.end?i+change.text.length-(change.end-change.start):change.start+change.text.length;editor.value=value;editor.setSelectionRange(Math.max(0,adjust(start)),Math.max(0,adjust(end)));refreshEditor();}}
-editor.addEventListener('input',()=>{if(!active)return;files[active]=editor.value;refreshEditor();markDirty(active);});
+function replaceEditor(p,value){const changed=files[p]!==value;files[p]=value;if(changed)noteWebChange(p);if(p===active&&(isBinary(value)||binaryPanel.style.display==='flex')){selectFile(p);return;}if(p===active&&editor.value!==value){const old=editor.value;const start=editor.selectionStart,end=editor.selectionEnd;const change=delta(old,value);let adjust=i=>i<=change.start?i:i>=change.end?i+change.text.length-(change.end-change.start):change.start+change.text.length;editor.value=value;editor.setSelectionRange(Math.max(0,adjust(start)),Math.max(0,adjust(end)));refreshEditor();}}
+editor.addEventListener('input',()=>{if(!active||isBinary(files[active]))return;files[active]=editor.value;refreshEditor();markDirty(active);});
 editor.addEventListener('scroll',syncScroll);editor.addEventListener('click',updateCaret);editor.addEventListener('keyup',updateCaret);
-function insert(s){if(!active)return;const st=editor.selectionStart,en=editor.selectionEnd;editor.setRangeText(s,st,en,'end');editor.dispatchEvent(new Event('input'));editor.focus();}
+function insert(s){if(!active||isBinary(files[active]))return;const st=editor.selectionStart,en=editor.selectionEnd;editor.setRangeText(s,st,en,'end');editor.dispatchEvent(new Event('input'));editor.focus();}
 editor.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();insert('    ');}else if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){if(e.isComposing)return;const l=editor.value.slice(0,editor.selectionStart).split('\n').at(-1);const indent=(l.match(/^\s*/)||[''])[0]+((isPython(active)&&l.trimEnd().endsWith(':'))||(/\.(css|js|mjs)$/i.test(active)&&l.trimEnd().endsWith('{'))?'    ':'');if(indent){e.preventDefault();insert('\n'+indent);}}});
 document.querySelectorAll('[data-insert]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>insert(b.dataset.insert);});
 document.querySelectorAll('.mobile-switch button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -204,9 +241,9 @@ function closeModal(){$('modal').classList.remove('show');}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!conflict)closeModal()});
 let roomTransport;
 function getRoomTransport(){return roomTransport||(roomTransport=import('./firebase-room.mjs').catch(e=>{roomTransport=null;throw e;}));}
-async function api(path,body,token=room){return (await getRoomTransport()).api(path,body,token);}
+async function api(path,body,token=room){let timer;try{return await Promise.race([getRoomTransport().then(m=>m.api(path,body,token)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Firebase connection timed out. Check your connection and try again.')),22000);})]);}finally{clearTimeout(timer);}}
 function stopRoomTransport(token){if(roomTransport)roomTransport.then(m=>m.leaveRoom(token)).catch(()=>{});}
-function displayRoomCode(code){return code.replace(/(.{4})(?=.)/g,'$1-');}
+function displayRoomCode(code){if(code.length===5)return code;return code.replace(/(.{4})(?=.)/g,'$1-');}
 function renderConnection(){
  const status=$('roomStatus');status.innerHTML='<span class="dot '+(room?(connected?'live':'wait'):'')+'"></span><span></span>';status.lastChild.textContent=room?(connected?'Room connected':'Reconnecting…'):'Solo workspace';
  $('roomBtn').hidden=!!room;$('joinBtn').hidden=!!room;$('shareBtn').hidden=!room;$('leaveBtn').hidden=!room;
@@ -217,7 +254,7 @@ function renderConnection(){
 function initState(items,preferred){files={};baselines={};revisions={};dirty.clear();deletedFiles.clear();for(const {path,content,revision,deleted} of items){revisions[path]=revision;if(deleted){deletedFiles.add(path);baselines[path]='';}else{files[path]=content;baselines[path]=content;}}active=Object.hasOwn(files,preferred)?preferred:Object.keys(files)[0]||'';selectFile(active);}
 function delta(base,next){let start=0,end=base.length,tail=next.length;while(start<end&&start<tail&&base[start]===next[start])start++;while(end>start&&tail>start&&base[end-1]===next[tail-1]){end--;tail--;}return {start,end,text:next.slice(start,tail)};}
 function merge(base,mine,theirs){
- if(mine===theirs||theirs===base)return mine;if(mine===base)return theirs;
+ if(mine===theirs||theirs===base)return mine;if(mine===base)return theirs;if([base,mine,theirs].some(isBinary))return null;
  const a=delta(base,mine),b=delta(base,theirs);if(a.start===a.end&&b.start===b.end&&a.start===b.start)return null;
  let first,second;if(a.end<=b.start){first=a;second=b;}else if(b.end<=a.start){first=b;second=a;}else return null;
  return base.slice(0,first.start)+first.text+base.slice(first.end,second.start)+second.text+base.slice(second.end);
@@ -261,7 +298,7 @@ async function sync(){
  finally{syncBusy=false;if(room)scheduleSync(dirty.size&&!conflict?450:1000);}
 }
 async function enterRoom(token,initial=null,preferLocal=false){
- if(!/^[A-Z2-9]{12}$/.test(token)){toast('Enter a valid 12-character room code',true);return false;}
+ if(!/^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/.test(token)){toast('Enter a valid 5-character room code',true);return false;}
  let s=initial;if(!s){try{const r=await api('state',{client,name,active,heartbeat:true},token);if(r.status!==200)throw Error(r.data.error);s=r.data;}catch(e){toast(e.message||'Unable to join room',true);return false;}}
  roomEpoch++;room=token;resetTerminalForRoom();resetWeb();connected=true;heartbeatAt=0;follow=false;partner=null;conflict=null;
  const cached=parse(storage.get('pylive-'+token),null);
@@ -269,19 +306,19 @@ async function enterRoom(token,initial=null,preferLocal=false){
  else initState(s.files,active);
  history.replaceState(null,'','#room='+room);if(!conflict)closeModal();renderConnection();applyTerminal(s.terminal,true);scheduleSync(20);return true;
 }
-$('roomBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>Create a live room</h2><p>All current files will be copied into a new private coding room. Share its room code with your student. The room expires after 24 hours. Both of you can edit, run the shared terminal and download files.</p><label>Your display name</label><input id="roomName" maxlength="40" placeholder="Teacher" value=""><div class="actions"><button class="primary" id="createNow">Create room</button></div>');$('roomName').value=name==='Partner'?'Teacher':name;$('createNow').onclick=async()=>{name=$('roomName').value.trim()||'Teacher';storage.set('pylive-name',name);$('createNow').disabled=true;$('createNow').textContent='Creating…';try{const r=await api('create',{files},'');if(r.status!==200)throw Error(r.data.error);await enterRoom(r.data.id,r.data);shareDialog();}catch(e){toast(e.message||'Room could not be created',true);$('createNow').disabled=false;$('createNow').textContent='Try again';}};};
+$('roomBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>Create a live room</h2><p>All current files will be copied into a new private coding room. Share its room code with your student. The room expires after 24 hours. Both of you can edit, run the shared terminal and download files.</p><label>Your display name</label><input id="roomName" maxlength="40" placeholder="Teacher" value=""><p id="createError" role="alert" style="color:var(--red)"></p><div class="actions"><button class="primary" id="createNow">Create room</button></div>');$('roomName').value=name==='Partner'?'Teacher':name;$('createNow').onclick=async()=>{name=$('roomName').value.trim()||'Teacher';storage.set('pylive-name',name);$('createNow').disabled=true;$('createNow').textContent='Creating…';$('createError').textContent='';try{const r=await api('create',{files},'');if(r.status!==200)throw Error(r.data.error);await enterRoom(r.data.id,r.data);shareDialog();}catch(e){toast(e.message||'Room could not be created',true);const b=$('createNow');if(b){b.disabled=false;b.textContent='Try again';$('createError').textContent=e.message||'Room could not be created';}}};};
 function shareDialog(){showModal('<button data-close class="close subtle">✕</button><h2>Invite your partner</h2><p>Share this private code with your student. Anyone with the code can edit the shared files; keep it between coding partners.</p><label>Room code</label><div class="controls"><input id="inviteLink" readonly><button class="primary" id="copyNow">Copy</button></div><div class="actions"><button data-close id="doneShare">Done</button></div>');$('inviteLink').value=displayRoomCode(room);$('doneShare').onclick=closeModal;$('copyNow').onclick=()=>copyInvite();}
 async function copyInvite(){try{await navigator.clipboard.writeText(displayRoomCode(room));toast('Room code copied');}catch{$('inviteLink')?.select();toast('Select and copy the room code');}}
 $('shareBtn').onclick=shareDialog;
-function tokenFrom(value){const raw=String(value).trim().replace(/^#room=/i,'').replace(/[\s-]/g,'').toUpperCase();return /^[A-Z2-9]{12}$/.test(raw)?raw:'';}
-function joinDialog(token=''){showModal('<button data-close class="close subtle">✕</button><h2>Join a coding room</h2><p>Enter your teacher’s room code to open the same project.</p><label>Your display name</label><input id="joinName" maxlength="40" placeholder="Student"><label>Room code</label><input id="joinLink" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocapitalize="characters" autocomplete="off"><div class="actions"><button class="primary" id="joinNow">Join room</button></div>');$('joinName').value=name==='Partner'?'Student':name;$('joinLink').value=token?displayRoomCode(token):'';$('joinNow').onclick=async()=>{name=$('joinName').value.trim()||'Student';storage.set('pylive-name',name);$('joinNow').disabled=true;const ok=await enterRoom(tokenFrom($('joinLink').value),null,true);if(!ok)$('joinNow').disabled=false;};}
+function tokenFrom(value){const raw=String(value).trim().replace(/^#room=/i,'').replace(/[\s-]/g,'').toUpperCase();return /^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/.test(raw)?raw:'';}
+function joinDialog(token=''){showModal('<button data-close class="close subtle">✕</button><h2>Join a coding room</h2><p>Enter your teacher’s room code to open the same project.</p><label>Your display name</label><input id="joinName" maxlength="40" placeholder="Student"><label>Room code</label><input id="joinLink" placeholder="A7K9M" maxlength="16" autocapitalize="characters" autocomplete="off"><div class="actions"><button class="primary" id="joinNow">Join room</button></div>');$('joinName').value=name==='Partner'?'Student':name;$('joinLink').value=token?displayRoomCode(token):'';$('joinNow').onclick=async()=>{name=$('joinName').value.trim()||'Student';storage.set('pylive-name',name);$('joinNow').disabled=true;const ok=await enterRoom(tokenFrom($('joinLink').value),null,true);if(!ok&&$('joinNow'))$('joinNow').disabled=false;};}
 $('joinBtn').onclick=()=>joinDialog();
 $('leaveBtn').onclick=async()=>{if(deleteInFlight){toast('Wait for file deletion to finish.',true);return;}if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size&&connected){toast('Wait for changes to sync or download a backup before leaving.',true);return;}if(dirty.size&&!connected&&!confirm('Unsynced edits are saved locally. Download a backup before leaving if the room has expired. Leave this room?'))return;saveLocal();roomEpoch++;stopRoomTransport(room);room='';resetTerminalForRoom();resetWeb();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname);await loadSolo();renderConnection();toast('Left coding room');};
 $('followBtn').onclick=()=>{follow=!follow;if(follow&&partner?.active_file&&Object.hasOwn(files,partner.active_file))selectFile(partner.active_file);renderConnection();};
-function download(filename,content,mime='text/plain;charset=utf-8'){const blob=content instanceof Blob?content:new Blob([content],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('downloadBtn').onclick=()=>{if(active)download(active.split('/').pop(),files[active]||'',isPython(active)?'text/x-python':isHTML(active)?'text/html;charset=utf-8':extension(active)==='css'?'text/css;charset=utf-8':/\.m?js$/i.test(active)?'text/javascript;charset=utf-8':'text/plain;charset=utf-8');};
+function download(filename,content,mime='text/plain;charset=utf-8'){const blob=content instanceof Blob?content:new Blob([isBinary(content)?assetBytes(content):content],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('downloadBtn').onclick=()=>{if(active)download(active.split('/').pop(),files[active]||'',assetMime(active));};
 function setDeleteBusy(busy){
- deleteInFlight=busy;editor.disabled=busy||!active;$('deleteBtn').disabled=busy||!active;
+ deleteInFlight=busy;editor.disabled=busy||!active||isBinary(files[active]);$('deleteBtn').disabled=busy||!active;
  $('newBtn').disabled=busy;$('uploadBtn').disabled=busy;$('emptyNew').disabled=busy;$('emptyOpen').disabled=busy;
  renderFiles();refreshRunControls();
 }
@@ -357,12 +394,12 @@ async function deleteSelected(p,confirmedContent){
 }
 function crc32(bytes){let crc=-1;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;}
 function zipStore(obj){const enc=new TextEncoder(),parts=[],centrals=[];let offset=0;const header=(n)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);return {a,u16:(p,x)=>v.setUint16(p,x,true),u32:(p,x)=>v.setUint32(p,x,true)}};
- for(const [path,content] of Object.entries(obj)){const nm=enc.encode(path),data=enc.encode(content),crc=crc32(data),h=header(30);h.u32(0,0x04034b50);h.u16(4,20);h.u16(6,0x800);h.u32(14,crc);h.u32(18,data.length);h.u32(22,data.length);h.u16(26,nm.length);parts.push(h.a,nm,data);const c=header(46);c.u32(0,0x02014b50);c.u16(4,20);c.u16(6,20);c.u16(8,0x800);c.u32(16,crc);c.u32(20,data.length);c.u32(24,data.length);c.u16(28,nm.length);c.u32(42,offset);centrals.push(c.a,nm);offset+=30+nm.length+data.length;}
+ for(const [path,content] of Object.entries(obj)){const nm=enc.encode(path),data=assetBytes(content),crc=crc32(data),h=header(30);h.u32(0,0x04034b50);h.u16(4,20);h.u16(6,0x800);h.u32(14,crc);h.u32(18,data.length);h.u32(22,data.length);h.u16(26,nm.length);parts.push(h.a,nm,data);const c=header(46);c.u32(0,0x02014b50);c.u16(4,20);c.u16(6,20);c.u16(8,0x800);c.u32(16,crc);c.u32(20,data.length);c.u32(24,data.length);c.u16(28,nm.length);c.u32(42,offset);centrals.push(c.a,nm);offset+=30+nm.length+data.length;}
  const size=centrals.reduce((s,p)=>s+p.length,0),end=header(22),n=Object.keys(obj).length;end.u32(0,0x06054b50);end.u16(8,n);end.u16(10,n);end.u32(12,size);end.u32(16,offset);return new Blob([...parts,...centrals,end.a],{type:'application/zip'});}
 $('zipBtn').onclick=()=>{if(Object.keys(files).length)download(Object.keys(files).some(isWeb)?'Web_Project.zip':'Python_Live_Project.zip',zipStore(files));};
-function addFile(p,c){if(deleteInFlight){toast('Wait for file deletion to finish.',true);return false;}if(!safePath(p)){toast('Use a valid Python, HTML, CSS, JavaScript, JSON, CSV, TXT or MD file name.',true);return false;}if(c.length>125000){toast('File too large (125 KB limit).',true);return false;}if(Object.hasOwn(files,p)&&!confirm('Replace '+p+'?'))return false;files[p]=c;markDirty(p);selectFile(p);return true;}
+function addFile(p,c){if(deleteInFlight){toast('Wait for file deletion to finish.',true);return false;}if(!safePath(p)){toast('Invalid file name.',true);return false;}if(c.length>(room?1200000:2800000)){toast('File exceeds this workspace size limit.',true);return false;}if(room&&JSON.stringify({...files,[p]:c}).length>1300000){toast('Shared project is too large. Remove or compress some files first.',true);return false;}if(Object.hasOwn(files,p)&&!confirm('Replace '+p+'?'))return false;const prior=files[p];files[p]=c;if(!room&&!saveLocal()){if(prior===undefined)delete files[p];else files[p]=prior;saveLocal();toast('Device storage full. Download a ZIP or remove files first.',true);return false;}markDirty(p);selectFile(p);return true;}
 $('newBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>New file</h2><label>File name</label><input id="newFileName" value="main.py"><p class="help">Examples: index.html, style.css, script.js or main.py.</p><div class="actions"><button class="primary" id="makeFile">Create file</button></div>');$('makeFile').onclick=()=>{if(addFile($('newFileName').value.trim(),'')){closeModal();editor.focus();}};};
-$('uploadBtn').onclick=()=>$('fileInput').click();$('emptyOpen').onclick=()=>$('fileInput').click();$('emptyNew').onclick=()=>$('newBtn').click();$('fileInput').onchange=async e=>{for(const f of e.target.files){if(f.size>125000){toast(f.name+' is too large',true);continue;}addFile(f.name,await f.text());}e.target.value='';};
+$('uploadBtn').onclick=()=>$('fileInput').click();$('emptyOpen').onclick=()=>$('fileInput').click();$('emptyNew').onclick=()=>$('newBtn').click();$('fileInput').onchange=async e=>{for(const f of e.target.files){if(f.size>2097152){toast(f.name+' exceeds the 2 MB file limit',true);continue;}try{addFile(f.name,encodeUpload(new Uint8Array(await f.arrayBuffer()),f.name));}catch(e){toast('Could not open '+f.name,true);}}e.target.value='';};
 $('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Web projects:</strong> Open index.html, style.css and script.js (or create your own). Link the CSS and JS normally in HTML. Select the HTML page and click Run preview. Use Run preview again to reload, Stop preview to close the webpage, or Auto refresh to reload as your code changes. Both room participants can launch their own interactive preview using the shared files; webpage interactions are independent.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private room code. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Supported Tkinter previews are also shared; either person can submit text and click GUI buttons. Downloads are always your current code. Select a file and click Delete file to remove it for both devices. The trash icon beside each file group deletes that group. The Explorer trash icon or Alt + Shift + X opens the confirmation to delete all workspace files. Download a ZIP backup first if needed.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room codes with trusted partners; the room code grants access to the workspace. Avoid passwords or sensitive information in shared files.</p>');
 // Shared terminal: exactly one browser executes a room's program. Both
 // participants receive the same ordered output and may answer a pending prompt.
@@ -371,7 +408,7 @@ let sharedTerminal=null,localTerminal=null,terminalStarting=false,terminalSendin
 const roomRunning=()=>!!(room&&sharedTerminal&&livePhases.has(sharedTerminal.phase));
 const localRoomRunning=()=>!!(room&&localTerminal&&livePhases.has(localTerminal.phase));
 function refreshRunControls(){
- const web=isWeb(active);$('runBtn').textContent=web?'▶ Run preview':'▶ Run';$('runBtn').disabled=deleteInFlight||(web?!chooseWebEntry(active):runBusy||terminalStarting||roomRunning()||localRoomRunning()||!isPython(active));
+ const web=isWeb(active)&&!isBinary(files[active]);$('runBtn').textContent=web?'▶ Run preview':'▶ Run';$('runBtn').disabled=deleteInFlight||(web?!chooseWebEntry(active):runBusy||terminalStarting||roomRunning()||localRoomRunning()||!isPython(active)||isBinary(files[active]));
  const preview=webMode==='web'&&!!webPath;$('stopBtn').textContent=preview?'■ Stop preview':'■ Stop';$('stopBtn').disabled=preview?false:room?!(roomRunning()||localRoomRunning()):!runBusy&&!guiActive;
  $('clearBtn').disabled=!!room&&!sharedTerminal&&!localTerminal;updateWebControls();
  refreshGUIControls();$('terminalScope').textContent=room?(localTerminal?'Shared · running here':sharedTerminal?'Shared · '+sharedTerminal.owner_name:'Shared terminal'):'Python 3 · browser';

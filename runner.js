@@ -136,7 +136,7 @@ sys.modules["nltk.tokenize"] = _tokenize`);
  }
 }
 function ensureDir(path){const parts=path.split('/').slice(0,-1);let dir='/lesson';for(const p of parts){dir+='/'+p;try{py.FS.mkdir(dir)}catch{}}}
-function changedFiles(){let updates={};for(const [p,old] of Object.entries(currentFiles)){if(!p.endsWith('.json')&&!p.endsWith('.txt')&&!p.endsWith('.csv'))continue;try{const value=py.FS.readFile('/lesson/'+p,{encoding:'utf8'});if(value!==old){updates[p]=value;currentFiles[p]=value;}}catch{}}if(Object.keys(updates).length)emit('files',{updates});}
+function changedFiles(){let updates={};for(const [p,old] of Object.entries(currentFiles)){if(old.startsWith('\u0000liveide-b64:'))continue;if(!p.endsWith('.json')&&!p.endsWith('.txt')&&!p.endsWith('.csv'))continue;try{const value=py.FS.readFile('/lesson/'+p,{encoding:'utf8'});if(value!==old){updates[p]=value;currentFiles[p]=value;}}catch{}}if(Object.keys(updates).length)emit('files',{updates});}
 self._ide_input=readInput;
 self._ide_output=write;
 self._ide_gui=guiEvent;
@@ -148,7 +148,7 @@ onmessage=async ev=>{
    await init();
    try{py.FS.mkdir('/lesson')}catch{}
    py.FS.chdir('/lesson');
-   for(const [p,c] of Object.entries(currentFiles)){ensureDir(p);py.FS.writeFile('/lesson/'+p,c);}
+   for(const [p,c] of Object.entries(currentFiles)){ensureDir(p);py.FS.writeFile('/lesson/'+p,c.startsWith('\u0000liveide-b64:')?Uint8Array.from(atob(c.slice('\u0000liveide-b64:'.length)),x=>x.charCodeAt(0)):c);}
    // Use fresh globals for each run. Shims access the same worker-side state.
    let code=currentFiles[currentPath]||'';
    if(/\b(?:import\s+nltk|from\s+nltk)\b/.test(code))await installNltk();
