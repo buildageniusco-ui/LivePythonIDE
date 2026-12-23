@@ -63,6 +63,7 @@ const isHTML=p=>/\.html?$/i.test(p),isWeb=p=>/\.(html?|css|js|mjs)$/i.test(p),is
 const fileType=p=>isPython(p)?'PY':isHTML(p)?'HTML':extension(p)==='css'?'CSS':/\.m?js$/i.test(p)?'JS':extension(p)==='json'?'{}':(extension(p).toUpperCase()||'FILE');
 let webPath='',webMode='terminal',webTimer=null,webNonce='',webLogs=[],webErrors=0,webNeedsReload=false;
 let sharedPreview=null,sharedPreviewBusy=false,webSnapshot=null,webFileSignature='';
+let webFrameURL='',webFrameSource='',webFrameAttempt=0,webFramePending=false,webLayoutFailed=false,webLayoutTimer=null;
 let worker=null,runBusy=false,sab=null,waiting=false,guiActive=false,guiElements={},guiModel=null,guiSending=false,guiSoloBusy=false,font=15;
 const iso=typeof SharedArrayBuffer!=='undefined'&&crossOriginIsolated;
 $('queueBox').hidden=iso;
@@ -102,7 +103,10 @@ function updateWebControls(){
 }
 function resetWeb(){
  clearTimeout(webTimer);webTimer=null;webPath='';webNonce='';webNeedsReload=false;webLogs=[];webErrors=0;webSnapshot=null;webFileSignature='';
- $('webFrame').srcdoc='';$('webPanel').hidden=true;$('webAuto').checked=false;$('webLogs').textContent='';$('webLogCount').textContent='';$('webLogsPanel').classList.remove('error');
+ clearTimeout(webLayoutTimer);webLayoutTimer=null;webFrameSource='';webFramePending=false;webLayoutFailed=false;webFrameAttempt=0;
+ const old=$('webFrame'),blank=old.cloneNode(false);blank.removeAttribute('src');blank.removeAttribute('srcdoc');old.replaceWith(blank);
+ if(webFrameURL){URL.revokeObjectURL(webFrameURL);webFrameURL='';}
+ $('webPanel').hidden=true;$('webAuto').checked=false;$('webLogs').textContent='';$('webLogCount').textContent='';$('webLogsPanel').classList.remove('error');
  if(webMode==='web')showTerminal();
 }
 function showWeb(){
@@ -110,6 +114,7 @@ function showWeb(){
  webMode='web';$('variablesPanel').hidden=true;$('workspace').dataset.preview='web';$('consoleTitle').textContent='Web preview';
  output.style.display='none';$('gui').classList.remove('show');$('inputBar').hidden=true;$('queueBox').hidden=true;$('terminalFoot').hidden=true;$('clearBtn').hidden=true;$('webPanel').hidden=false;
  refreshRunControls();if(innerWidth<=720)setView('output');
+ if(webFrameSource&&(webFramePending||webLayoutFailed)){webFrameAttempt=0;mountWebFrame();}
 }
 function noteWebChange(p){
  if(!webPath)return;
@@ -143,7 +148,12 @@ function buildPreviewDocument(path,snapshot,nonce){
   }
   addEventListener('error',e=>{send('error',e.message||('Could not load '+(e.target?.tagName||'resource')));},true);
   addEventListener('unhandledrejection',e=>send('error',stringify(e.reason)));
-  addEventListener('DOMContentLoaded',()=>send('ready','Preview loaded'));
+  addEventListener('DOMContentLoaded',()=>{
+   let reported=false;
+   const check=()=>{if(reported)return;const width=document.documentElement.getBoundingClientRect().width;if(width>0){reported=true;send('ready','Preview loaded');}};
+   check();requestAnimationFrame(()=>requestAnimationFrame(check));
+   setTimeout(()=>{check();if(!reported){reported=true;send('layout-missing','Preview did not lay out');}},600);
+  });
  };
  bridge.textContent='('+bridgeFn.toString()+')('+JSON.stringify(nonce)+');';head.insertBefore(bridge,base.nextSibling);
  let cssBytes=0;
@@ -203,17 +213,35 @@ function writeWebLog(level,message){
 }
 globalThis.addEventListener?.('message',event=>{
  if(event.source!==$('webFrame').contentWindow||event.origin!=='null'||!webNonce||event.data?.kind!=='pylive-web-log'||event.data?.token!==webNonce)return;
+ if(event.data.level==='layout-missing'){handleWebLayoutMissing();return;}
+ if(event.data.level==='ready'){clearTimeout(webLayoutTimer);webLayoutTimer=null;webLayoutFailed=false;}
  writeWebLog(event.data.level,event.data.text);
 });
+function handleWebLayoutMissing(){
+ clearTimeout(webLayoutTimer);webLayoutTimer=null;
+ if(webMode!=='web'){webFramePending=true;return;}
+ if(webFrameAttempt===0){webFrameAttempt=1;mountWebFrame();return;}
+ webLayoutFailed=true;$('webStatus').textContent='Preview could not render — click Run preview to retry';
+}
+function mountWebFrame(){
+ if(!webFrameSource)return;
+ webFramePending=false;webLayoutFailed=false;
+ const old=$('webFrame'),frame=old.cloneNode(false);frame.removeAttribute('src');frame.removeAttribute('srcdoc');
+ // Use a fresh, sandboxed Blob document to avoid srcdoc's intermittent zero-layout
+ // rendering in cross-origin-isolated rooms. A separate srcdoc is a one-time fallback.
+ const previous=webFrameURL;webFrameURL='';
+ if(webFrameAttempt===0){webFrameURL=URL.createObjectURL(new Blob([webFrameSource],{type:'text/html;charset=utf-8'}));frame.src=webFrameURL;}
+ else frame.srcdoc=webFrameSource;
+ old.replaceWith(frame);if(previous)URL.revokeObjectURL(previous);clearTimeout(webLayoutTimer);webLayoutTimer=setTimeout(handleWebLayoutMissing,4000);
+}
 function runWebPreview(path=chooseWebEntry(active),reveal=true,snapshot={...files}){
  if(!path||!Object.hasOwn(snapshot,path)||!isHTML(path)||isBinary(snapshot[path])){toast('Open or create an HTML file to preview your web project.',true);return;}
  clearTimeout(webTimer);webTimer=null;webPath=path;webNeedsReload=false;webSnapshot=snapshot;
  webNonce=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
  webLogs=[];webErrors=0;$('webLogs').textContent='';$('webLogCount').textContent='';$('webLogsPanel').classList.remove('error');$('webStatus').textContent='Loading preview…';
- try{const result=buildPreviewDocument(path,snapshot,webNonce);$('webFrame').srcdoc=result.source;for(const w of result.warnings)writeWebLog('warn',w);if(result.warnings.length)$('webLogsPanel').open=true;}
+ try{const result=buildPreviewDocument(path,snapshot,webNonce);webFrameSource=result.source;webFrameAttempt=0;webFramePending=true;webLayoutFailed=false;for(const w of result.warnings)writeWebLog('warn',w);if(result.warnings.length)$('webLogsPanel').open=true;if(reveal){editor.blur();showWeb();}else if(webMode==='web')mountWebFrame();}
  catch(err){$('webStatus').textContent='Preview could not load';writeWebLog('error',err.message||String(err));$('webLogsPanel').open=true;}
- if(reveal){editor.blur();showWeb();}
-}
+ }
 // Full-window sandboxed snapshot, never execute project HTML in the IDE origin.
 function openPreviewTab(){
  const snapshot=webSnapshot||{...files};const path=webPath||chooseWebEntry(active);
