@@ -29,7 +29,7 @@ button.variable-value:hover{text-decoration:underline}
 <section class="editor-pane"><div class="tabs"><div class="tab" id="activeTab">No file open</div><span class="tip" id="editTip">Edits saved on this device</span></div><div class="editor-stage" id="editorStage"><div class="lines" id="lines" aria-hidden="true">1</div><div class="code-area"><pre class="highlight" id="highlight" aria-hidden="true"></pre><textarea aria-label="Code editor" id="editor" disabled spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" inputmode="text"></textarea><div class="editor-empty" id="editorEmpty"><div><h2>No file open</h2><p>Open or create a Python, HTML, CSS or JavaScript file.</p><div class="empty-actions"><button class="primary" id="emptyOpen">Open files</button><button id="emptyNew">New file</button></div></div></div></div></div>
 <div class="touchkeys" aria-label="Coding keyboard shortcuts"><button data-insert="    ">Indent</button><button data-insert=":">:</button><button data-insert="&lt;">&lt;</button><button data-insert="&gt;">&gt;</button><button data-insert="/">/</button><button data-insert=";">;</button><button data-insert="(">(</button><button data-insert=")">)</button><button data-insert="&quot;">"</button><button data-insert="'">'</button><button data-insert="[">[</button><button data-insert="]">]</button><button data-insert="{">{</button><button data-insert="}">}</button><button data-insert="_">_</button><button data-insert="=">=</button><button data-insert="#">#</button><button data-insert="\">\</button></div><div class="editor-foot"><span id="position">Line 1, Col 1</span><span id="fileInfo">Python · UTF-8</span></div></section>
 <div class="resizer" id="resize" role="separator" aria-label="Resize console"></div>
-<section class="console" id="consolePanel"><div class="console-head"><strong id="consoleTitle">Terminal</strong><button id="terminalBtn" class="subtle">Terminal</button><button id="guiBtn" class="subtle" hidden>GUI</button><button id="webBtn" class="subtle" hidden>Web preview</button><button id="variableBtn" class="subtle">Variable Explorer</button><button id="clearBtn" class="subtle">Clear</button></div><div class="console-output" id="output" role="log" aria-live="polite"><span class="sys">Python output appears here. Select a .py file and press Run.</span></div><div id="gui" class="gui"></div><section class="web-panel" id="webPanel" hidden aria-label="Web page preview"><div class="web-options"><label><input type="checkbox" id="webAuto"> Auto refresh</label><span class="preview-tools"><span id="webStatus" role="status">Ready</span><button id="openWebTab" class="preview-open" title="Open current HTML preview in a new tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 14v5H5V5h5"/></svg><span>Open in new tab</span></button></span></div><iframe id="webFrame" title="Rendered HTML project" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe><details class="web-logs" id="webLogsPanel"><summary>JavaScript console <span id="webLogCount"></span></summary><pre id="webLogs" role="log"></pre></details></section><section class="variables-panel" id="variablesPanel" hidden aria-label="Python variable explorer"><div class="variables-info" id="variablesInfo">Run a Python file to inspect its variables.</div><div class="variables-scroll"><table class="variables-table" aria-label="Python variables"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Value</th></tr></thead><tbody id="variablesRows"></tbody></table><div class="variables-empty" id="variablesEmpty">No variables yet.</div></div></section><div class="console-input" id="inputBar"><span style="color:var(--green);font-weight:700">&gt;</span><input id="consoleInput" placeholder="Waiting for a program…" aria-label="Python input" disabled><button id="sendInput" class="primary" disabled>Send</button></div><details class="queue" id="queueBox" hidden><summary>Pre-enter input lines (compatibility mode)</summary><textarea id="inputQueue" placeholder="hello&#10;bye"></textarea></details><div class="console-foot" id="terminalFoot"><span id="runStatus">Ready to run</span><span id="terminalScope">Python 3 · browser</span></div></section>
+<section class="console" id="consolePanel"><div class="console-head"><strong id="consoleTitle">Terminal</strong><button id="terminalBtn" class="subtle">Terminal</button><button id="guiBtn" class="subtle" hidden>GUI</button><button id="webBtn" class="subtle" hidden>Web preview</button><button id="variableBtn" class="subtle">Variable Explorer</button><button id="clearBtn" class="subtle">Clear</button></div><div class="console-output" id="output" role="log" aria-live="polite"><span class="sys">Python output appears here. Select a .py file and press Run.</span></div><div id="gui" class="gui"></div><section class="web-panel" id="webPanel" hidden aria-label="Web page preview"><div class="web-options"><label><input type="checkbox" id="webAuto"> Auto refresh</label><span class="preview-tools"><span id="webStatus" role="status">Ready</span><button id="openWebTab" class="preview-open" title="Open current HTML preview in a new tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 14v5H5V5h5"/></svg><span>Open in new tab</span></button></span></div><iframe id="webFrame" title="Rendered HTML project" credentialless sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe><details class="web-logs" id="webLogsPanel"><summary>JavaScript console <span id="webLogCount"></span></summary><pre id="webLogs" role="log"></pre></details></section><section class="variables-panel" id="variablesPanel" hidden aria-label="Python variable explorer"><div class="variables-info" id="variablesInfo">Run a Python file to inspect its variables.</div><div class="variables-scroll"><table class="variables-table" aria-label="Python variables"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Value</th></tr></thead><tbody id="variablesRows"></tbody></table><div class="variables-empty" id="variablesEmpty">No variables yet.</div></div></section><div class="console-input" id="inputBar"><span style="color:var(--green);font-weight:700">&gt;</span><input id="consoleInput" placeholder="Waiting for a program…" aria-label="Python input" disabled><button id="sendInput" class="primary" disabled>Send</button></div><details class="queue" id="queueBox" hidden><summary>Pre-enter input lines (compatibility mode)</summary><textarea id="inputQueue" placeholder="hello&#10;bye"></textarea></details><div class="console-foot" id="terminalFoot"><span id="runStatus">Ready to run</span><span id="terminalScope">Python 3 · browser</span></div></section>
 </main><footer class="foot"><span id="connection"><span class="dot"></span> Local workspace</span><span id="partner" class="partner"></span><button class="subtle" id="followBtn" hidden>Follow partner</button><span class="spacer"></span><span class="hiddenmobile">Ctrl/⌘ + Enter to run</span><span id="savedStatus">Saved locally</span></footer></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast" role="status"></div>
 <script>
@@ -62,6 +62,7 @@ const extension=p=>{const n=p.split('/').pop();return n.includes('.')?n.split('.
 const isHTML=p=>/\.html?$/i.test(p),isWeb=p=>/\.(html?|css|js|mjs)$/i.test(p),isPython=p=>/\.py$/i.test(p);
 const fileType=p=>isPython(p)?'PY':isHTML(p)?'HTML':extension(p)==='css'?'CSS':/\.m?js$/i.test(p)?'JS':extension(p)==='json'?'{}':(extension(p).toUpperCase()||'FILE');
 let webPath='',webMode='terminal',webTimer=null,webNonce='',webLogs=[],webErrors=0,webNeedsReload=false;
+let sharedPreview=null,sharedPreviewBusy=false,webSnapshot=null,webFileSignature='';
 let worker=null,runBusy=false,sab=null,waiting=false,guiActive=false,guiElements={},guiModel=null,guiSending=false,guiSoloBusy=false,font=15;
 const iso=typeof SharedArrayBuffer!=='undefined'&&crossOriginIsolated;
 $('queueBox').hidden=iso;
@@ -76,7 +77,7 @@ function saveLocal(){
 function markDirty(p){noteWebChange(p);if(room){dirty.add(p);setSaved('Saving…');scheduleSync(180);}saveLocal();}
 function html(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 // Web projects execute in a sandboxed iframe, not in the IDE's origin.
-// A separate preview on each device uses the latest synchronized source files.
+// Rooms share preview controls; each device renders the synchronized source in its sandbox.
 function colorWebCode(s,ext){
  const re=/html?/.test(ext)?/<!--[\s\S]*?-->|<\/?[\w:-]+|\/?>|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[\w:-]+(?=\s*=)/g:ext==='css'?/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[\da-fA-F]{3,8}\b|\b[\w-]+(?=\s*:)|\b\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%)?/g:/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|if|else|for|while|class|new|this|async|await|import|export|default|try|catch|throw|true|false|null|undefined|switch|case|break|continue|of|in)\b|\b\d+(?:\.\d+)?\b|\b(?:document|window|console|Math|JSON)\b/g;
  let last=0,res='',m;
@@ -97,10 +98,10 @@ function updateWebControls(){
  $('terminalBtn').classList.toggle('selected',webMode==='terminal');
  $('guiBtn').classList.toggle('selected',webMode==='gui');$('variableBtn').classList.toggle('selected',webMode==='variables');
  $('mobileOutput').textContent='Output';
- if(webPath&&!Object.hasOwn(files,webPath)){resetWeb();if(webMode==='web')showTerminal();}
+ if(!room&&webPath&&!Object.hasOwn(files,webPath)){resetWeb();if(webMode==='web')showTerminal();}
 }
 function resetWeb(){
- clearTimeout(webTimer);webTimer=null;webPath='';webNonce='';webNeedsReload=false;webLogs=[];webErrors=0;
+ clearTimeout(webTimer);webTimer=null;webPath='';webNonce='';webNeedsReload=false;webLogs=[];webErrors=0;webSnapshot=null;webFileSignature='';
  $('webFrame').srcdoc='';$('webPanel').hidden=true;$('webAuto').checked=false;$('webLogs').textContent='';$('webLogCount').textContent='';$('webLogsPanel').classList.remove('error');
  if(webMode==='web')showTerminal();
 }
@@ -112,6 +113,7 @@ function showWeb(){
 }
 function noteWebChange(p){
  if(!webPath)return;
+ if(room){webNeedsReload=true;$('webStatus').textContent='Changes available';return;}
  if(!Object.hasOwn(files,webPath)){resetWeb();return;}
  webNeedsReload=true;$('webStatus').textContent='Changes available';
  if($('webAuto').checked){clearTimeout(webTimer);webTimer=setTimeout(()=>runWebPreview(webPath,false),550);}
@@ -203,30 +205,71 @@ globalThis.addEventListener?.('message',event=>{
  if(event.source!==$('webFrame').contentWindow||event.origin!=='null'||!webNonce||event.data?.kind!=='pylive-web-log'||event.data?.token!==webNonce)return;
  writeWebLog(event.data.level,event.data.text);
 });
-function runWebPreview(path=chooseWebEntry(active),reveal=true){
- if(!path||!Object.hasOwn(files,path)||!isHTML(path)||isBinary(files[path])){toast('Open or create an HTML file to preview your web project.',true);return;}
- clearTimeout(webTimer);webTimer=null;webPath=path;webNeedsReload=false;
+function runWebPreview(path=chooseWebEntry(active),reveal=true,snapshot={...files}){
+ if(!path||!Object.hasOwn(snapshot,path)||!isHTML(path)||isBinary(snapshot[path])){toast('Open or create an HTML file to preview your web project.',true);return;}
+ clearTimeout(webTimer);webTimer=null;webPath=path;webNeedsReload=false;webSnapshot=snapshot;
  webNonce=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
  webLogs=[];webErrors=0;$('webLogs').textContent='';$('webLogCount').textContent='';$('webLogsPanel').classList.remove('error');$('webStatus').textContent='Loading preview…';
- try{const result=buildPreviewDocument(path,{...files},webNonce);$('webFrame').srcdoc=result.source;for(const w of result.warnings)writeWebLog('warn',w);if(result.warnings.length)$('webLogsPanel').open=true;}
+ try{const result=buildPreviewDocument(path,snapshot,webNonce);$('webFrame').srcdoc=result.source;for(const w of result.warnings)writeWebLog('warn',w);if(result.warnings.length)$('webLogsPanel').open=true;}
  catch(err){$('webStatus').textContent='Preview could not load';writeWebLog('error',err.message||String(err));$('webLogsPanel').open=true;}
  if(reveal){editor.blur();showWeb();}
 }
 // Full-window sandboxed snapshot, never execute project HTML in the IDE origin.
 function openPreviewTab(){
- const path=webPath&&Object.hasOwn(files,webPath)?webPath:chooseWebEntry(active);
- if(!path||!isHTML(path)||isBinary(files[path])){toast('Open an HTML file first.',true);return;}
+ const snapshot=webSnapshot||{...files};const path=webPath||chooseWebEntry(active);
+ if(!path||!Object.hasOwn(snapshot,path)||!isHTML(path)||isBinary(snapshot[path])){toast('Open an HTML file first.',true);return;}
  try{
-  const result=buildPreviewDocument(path,{...files},'standalone-preview');
+  const result=buildPreviewDocument(path,snapshot,'standalone-preview');
   const escaped=html(result.source).replace(/"/g,'&quot;');
-  const shell='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+html(path.split('/').pop())+' — Preview</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:white}iframe{display:block;border:0;width:100%;height:100%}</style></head><body><iframe title="Full page preview" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera \'none\'; microphone \'none\'; geolocation \'none\'; payment \'none\'" srcdoc="'+escaped+'"></iframe></body></html>';
+  const shell='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+html(path.split('/').pop())+' — Preview</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:white}iframe{display:block;border:0;width:100%;height:100%}</style></head><body><iframe title="Full page preview" credentialless sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera \'none\'; microphone \'none\'; geolocation \'none\'; payment \'none\'" srcdoc="'+escaped+'"></iframe></body></html>';
   const url=URL.createObjectURL(new Blob([shell],{type:'text/html;charset=utf-8'}));
   window.open(url,'_blank','noopener,noreferrer');setTimeout(()=>URL.revokeObjectURL(url),300000);
  }catch(e){toast(e.message||'Could not open the preview.',true);}
 }
 $('openWebTab').onclick=openPreviewTab;
-$('webBtn').onclick=()=>{if(!webPath)runWebPreview();else showWeb();};
-$('webAuto').onchange=()=>{if($('webAuto').checked&&webNeedsReload)runWebPreview(webPath,false);};
+$('webBtn').onclick=()=>{if(webPath)showWeb();else if(room)requestSharedPreview('run',chooseWebEntry(active));else runWebPreview();};
+$('webAuto').onchange=()=>{if(room){const enabled=$('webAuto').checked;$('webAuto').checked=!!sharedPreview?.auto;requestSharedPreview('auto',enabled);}else if($('webAuto').checked&&webNeedsReload)runWebPreview(webPath,false);};
+function resetSharedPreview(){sharedPreview=null;sharedPreviewBusy=false;resetWeb();}
+function applySharedPreview(state){
+ if(!room||!state||!Array.isArray(state.files))return;
+ const next=state.preview??null,prev=sharedPreview;
+ if(prev&&(!next||next.revision<prev.revision))return;
+ sharedPreview=next;
+ if(!next?.running){if(webPath)resetWeb();return;}
+ const live=state.files.filter(f=>!f.deleted),snapshot=Object.fromEntries(live.map(f=>[f.path,f.content]));
+ if(!Object.hasOwn(snapshot,next.path)||!isHTML(next.path)||isBinary(snapshot[next.path])){if(webPath)resetWeb();return;}
+ const signature=JSON.stringify(live.map(f=>[f.path,f.revision]).sort((a,b)=>a[0].localeCompare(b[0])));
+ const newRun=!prev?.running||prev.generation!==next.generation||webPath!==next.path;
+ $('webAuto').checked=!!next.auto;
+ if(newRun||(next.auto&&webFileSignature!==signature)){
+  runWebPreview(next.path,newRun,snapshot);webFileSignature=signature;
+ }else if(webFileSignature!==signature){webNeedsReload=true;$('webStatus').textContent='Changes available';}
+ $('webAuto').checked=!!next.auto;
+}
+async function requestSharedPreview(action,value){
+ if(!room||sharedPreviewBusy||deleteInFlight)return;
+ const token=room,epoch=roomEpoch;sharedPreviewBusy=true;refreshRunControls();
+ try{
+  if(action==='run'){
+   if(!value||!isHTML(value)||!Object.hasOwn(files,value)||isBinary(files[value]))throw Error('Open or create an HTML file first.');
+   // Wait for in-flight edits, including linked CSS and images, before publishing a run.
+   const deadline=Date.now()+22000;
+   while(syncBusy||dirty.size){
+    if(epoch!==roomEpoch)return;
+    if(conflict)throw Error('Resolve the overlapping edit before running the preview.');
+    if(Date.now()>deadline)throw Error('Changes are not synced yet. Try Run preview again.');
+    if(!syncBusy)await sync();else await new Promise(r=>setTimeout(r,120));
+   }
+  }
+  if(epoch!==roomEpoch)return;
+  const body={client,generation:sharedPreview?.generation,...(action==='run'?{path:value}:action==='auto'?{auto:value}:{})};
+  const r=await api('preview/'+action,body,token);if(epoch!==roomEpoch)return;
+  if(r.data?.files)applySharedPreview(r.data);
+  if(r.status!==200)throw Error(r.data?.error||'Unable to update shared web preview.');
+  if(action==='run'&&webPath)showWeb();
+ }catch(e){if(epoch===roomEpoch)toast(e.message||'Unable to update shared preview.',true);}
+ finally{if(epoch===roomEpoch){sharedPreviewBusy=false;$('webAuto').checked=!!sharedPreview?.auto;refreshRunControls();scheduleSync(30);}}
+}
 function colorCode(s){
  if(isWeb(active))return colorWebCode(s,extension(active));
  const re=/(#[^\n]*|(?:[fFrRbBuU]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\n\\])*"|'(?:\\.|[^'\n\\])*')|\b(?:False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b\d+(?:\.\d+)?\b|\b(?:print|input|range|len|str|int|float|dict|list|open|set|enumerate|zip|type|super)\b)/g;
@@ -296,7 +339,7 @@ function showModal(content){$('dialog').innerHTML=content;$('modal').classList.a
 function closeModal(){$('modal').classList.remove('show');}
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!conflict)closeModal()});
 let roomTransport;
-function getRoomTransport(){return roomTransport||(roomTransport=import('./firebase-room.mjs?v=20261223-5').catch(e=>{roomTransport=null;throw e;}));}
+function getRoomTransport(){return roomTransport||(roomTransport=import('./firebase-room.mjs?v=20261223-6').catch(e=>{roomTransport=null;throw e;}));}
 async function api(path,body,token=room){let timer;try{return await Promise.race([getRoomTransport().then(m=>m.api(path,body,token)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Firebase connection timed out. Check your connection and try again.')),22000);})]);}finally{clearTimeout(timer);}}
 function stopRoomTransport(token){if(roomTransport)roomTransport.then(m=>m.leaveRoom(token)).catch(()=>{});}
 function displayRoomCode(code){if(code.length===5)return code;return code.replace(/(.{4})(?=.)/g,'$1-');}
@@ -346,7 +389,7 @@ async function sync(){
  try{
   let hb=Date.now()-heartbeatAt>4500;if(hb)heartbeatAt=Date.now();
   const current=await api('state',{client,name,active,heartbeat:hb});if(epoch!==roomEpoch)return;if(current.status!==200)throw Error(current.data.error||'Unable to sync');
-  connected=true;applyTerminal(current.data.terminal);for(const f of current.data.files)reconcile(f);if(!active&&Object.keys(files).length)selectFile(Object.keys(files)[0]);
+  connected=true;applyTerminal(current.data.terminal);for(const f of current.data.files)reconcile(f);if(!sharedPreviewBusy)applySharedPreview(current.data);if(!active&&Object.keys(files).length)selectFile(Object.keys(files)[0]);
   partner=current.data.members.find(m=>m.client!==client)||null;if(follow&&partner&&Object.hasOwn(files,partner.active_file)&&active!==partner.active_file&&!dirty.has(active))selectFile(partner.active_file);
   if(!conflict){for(const p of [...dirty]){const content=files[p],revision=revisions[p]||0;const res=await api('edit',{path:p,content,revision,restore:deletedFiles.has(p)});if(epoch!==roomEpoch)return;if(res.status===409){if(res.data.file)reconcile(res.data.file);if(conflict)break;continue;}if(res.status===413){setSaved(res.data.error||'File exceeds shared workspace size');return;}if(res.status!==200)throw Error(res.data.error||'Save failed');const saved=res.data.file;baselines[p]=saved.content;revisions[p]=saved.revision;deletedFiles.delete(p);if(files[p]===content)dirty.delete(p);}}
   renderFiles();refreshRunControls();const localSaved=saveLocal();setSaved(dirty.size?'Saving '+dirty.size+' file(s)…':localSaved?'Synced':'Synced · device storage full');renderConnection();
@@ -356,11 +399,11 @@ async function sync(){
 async function enterRoom(token,initial=null,preferLocal=false){
  if(!/^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/.test(token)){toast('Enter a valid 5-character room code',true);return false;}
  let s=initial;if(!s){try{const r=await api('state',{client,name,active,heartbeat:true},token);if(r.status!==200)throw Error(r.data.error);s=r.data;}catch(e){toast(e.message||'Unable to join room',true);return false;}}
- roomEpoch++;editHistory.clear();room=token;resetTerminalForRoom();resetWeb();connected=true;heartbeatAt=0;follow=false;partner=null;conflict=null;
+ roomEpoch++;editHistory.clear();room=token;resetTerminalForRoom();resetSharedPreview();connected=true;heartbeatAt=0;follow=false;partner=null;conflict=null;
  const cached=parse(storage.get('pylive-'+token),null);
  if(cached&&preferLocal&&cached.files){files=cached.files;baselines=cached.baselines||{};revisions=cached.revisions||{};if(cached.compactBaselines)for(const p of Object.keys(files))if(revisions[p]>0&&!Object.hasOwn(baselines,p))baselines[p]=files[p];dirty=new Set(cached.dirty||[]);deletedFiles=new Set(cached.deleted||[]);active=Object.hasOwn(files,cached.active)?cached.active:'';for(const f of s.files)reconcile(f);selectFile(active||Object.keys(files)[0]);}
  else initState(s.files,active);
- history.replaceState(null,'','#room='+room);if(!conflict)closeModal();renderConnection();applyTerminal(s.terminal,true);scheduleSync(20);return true;
+ history.replaceState(null,'','#room='+room);if(!conflict)closeModal();renderConnection();applyTerminal(s.terminal,true);applySharedPreview(s);scheduleSync(20);return true;
 }
 $('roomBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>Create a live room</h2><p>All current files will be copied into a new private coding room. Share its room code with your student. The room expires after 24 hours. Both of you can edit, run the shared terminal and download files.</p><label>Your display name</label><input id="roomName" maxlength="40" placeholder="Teacher" value=""><p id="projectInfo" class="help"></p><p id="createError" role="alert" style="color:var(--red)"></p><div class="actions"><button class="primary" id="createNow">Create room</button></div>');$('roomName').value=name==='Partner'?'Teacher':name;$('projectInfo').textContent=Object.keys(files).length+' files · '+(projectSize(files)/1000000).toFixed(2)+' / 5.5 MB encoded';$('createNow').onclick=async()=>{name=$('roomName').value.trim()||'Teacher';storage.set('pylive-name',name);$('createNow').disabled=true;$('createNow').textContent='Creating…';$('createError').textContent='';try{const r=await api('create',{files},'');if(r.status!==200)throw Error(r.data.error);await enterRoom(r.data.id,r.data);shareDialog();}catch(e){toast(e.message||'Room could not be created',true);const b=$('createNow');if(b){b.disabled=false;b.textContent='Try again';$('createError').textContent=e.message||'Room could not be created';}}};};
 function shareDialog(){showModal('<button data-close class="close subtle">✕</button><h2>Invite your partner</h2><p>Share this private code with your student. Anyone with the code can edit the shared files; keep it between coding partners.</p><label>Room code</label><div class="controls"><input id="inviteLink" readonly><button class="primary" id="copyNow">Copy</button></div><div class="actions"><button data-close id="doneShare">Done</button></div>');$('inviteLink').value=displayRoomCode(room);$('doneShare').onclick=closeModal;$('copyNow').onclick=()=>copyInvite();}
@@ -369,7 +412,7 @@ $('shareBtn').onclick=shareDialog;
 function tokenFrom(value){const raw=String(value).trim().replace(/^#room=/i,'').replace(/[\s-]/g,'').toUpperCase();return /^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/.test(raw)?raw:'';}
 function joinDialog(token=''){showModal('<button data-close class="close subtle">✕</button><h2>Join a coding room</h2><p>Enter your teacher’s room code to open the same project.</p><label>Your display name</label><input id="joinName" maxlength="40" placeholder="Student"><label>Room code</label><input id="joinLink" placeholder="A7K9M" maxlength="16" autocapitalize="characters" autocomplete="off"><div class="actions"><button class="primary" id="joinNow">Join room</button></div>');$('joinName').value=name==='Partner'?'Student':name;$('joinLink').value=token?displayRoomCode(token):'';$('joinNow').onclick=async()=>{name=$('joinName').value.trim()||'Student';storage.set('pylive-name',name);$('joinNow').disabled=true;const ok=await enterRoom(tokenFrom($('joinLink').value),null,true);if(!ok&&$('joinNow'))$('joinNow').disabled=false;};}
 $('joinBtn').onclick=()=>joinDialog();
-$('leaveBtn').onclick=async()=>{if(deleteInFlight){toast('Wait for file deletion to finish.',true);return;}if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size&&connected){toast('Wait for changes to sync or download a backup before leaving.',true);return;}if(dirty.size&&!connected&&!confirm('Unsynced edits are saved locally. Download a backup before leaving if the room has expired. Leave this room?'))return;saveLocal();roomEpoch++;stopRoomTransport(room);room='';resetTerminalForRoom();resetWeb();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname);await loadSolo();renderConnection();toast('Left coding room');};
+$('leaveBtn').onclick=async()=>{if(deleteInFlight){toast('Wait for file deletion to finish.',true);return;}if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size&&connected){toast('Wait for changes to sync or download a backup before leaving.',true);return;}if(dirty.size&&!connected&&!confirm('Unsynced edits are saved locally. Download a backup before leaving if the room has expired. Leave this room?'))return;saveLocal();roomEpoch++;stopRoomTransport(room);room='';resetTerminalForRoom();resetSharedPreview();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname);await loadSolo();renderConnection();toast('Left coding room');};
 $('followBtn').onclick=()=>{follow=!follow;if(follow&&partner?.active_file&&Object.hasOwn(files,partner.active_file))selectFile(partner.active_file);renderConnection();};
 function download(filename,content,mime='text/plain;charset=utf-8'){const blob=content instanceof Blob?content:new Blob([isBinary(content)?assetBytes(content):content],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('downloadBtn').onclick=()=>{if(active)download(active.split('/').pop(),files[active]||'',assetMime(active));};
@@ -456,7 +499,7 @@ $('zipBtn').onclick=()=>{if(Object.keys(files).length)download(Object.keys(files
 function addFile(p,c){if(deleteInFlight){toast('Wait for file deletion to finish.',true);return false;}if(!safePath(p)){toast('Invalid file name.',true);return false;}if(c.length>MAX_FILE){toast(p+' exceeds the 2 MiB file limit.',true);return false;}const proposed={...files,[p]:c};if(Object.keys(proposed).length>70){toast('A project can contain up to 70 files.',true);return false;}const size=projectSize(proposed);if(size>MAX_PROJECT){toast(p+' would make the project too large ('+(size/1000000).toFixed(2)+' MB encoded; limit 5.5 MB). Remove or compress some files.',true);return false;}if(Object.hasOwn(files,p)&&!confirm('Replace '+p+'?'))return false;const prior=files[p];files[p]=c;if(!room&&!saveLocal()){if(prior===undefined)delete files[p];else files[p]=prior;saveLocal();toast('Device storage full. Download a ZIP or remove files first.',true);return false;}clearHistory(p);markDirty(p);selectFile(p);return true;}
 $('newBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>New file</h2><label>File name</label><input id="newFileName" value="main.py"><p class="help">Examples: index.html, style.css, script.js or main.py.</p><div class="actions"><button class="primary" id="makeFile">Create file</button></div>');$('makeFile').onclick=()=>{if(addFile($('newFileName').value.trim(),'')){closeModal();editor.focus();}};};
 $('uploadBtn').onclick=()=>$('fileInput').click();$('emptyOpen').onclick=()=>$('fileInput').click();$('emptyNew').onclick=()=>$('newBtn').click();$('fileInput').onchange=async e=>{for(const f of e.target.files){if(f.size>2097152){toast(f.name+' exceeds the 2 MB file limit',true);continue;}try{addFile(f.name,encodeUpload(new Uint8Array(await f.arrayBuffer()),f.name));}catch(e){toast('Could not open '+f.name,true);}}e.target.value='';};
-$('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Web projects:</strong> Open index.html, style.css and script.js (or create your own). Link the CSS and JS normally in HTML. Select the HTML page and click Run preview. Use Run preview again to reload, Stop preview to close the webpage, or Auto refresh to reload as your code changes. Both room participants can launch their own interactive preview using the shared files; webpage interactions are independent.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private room code. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Supported Tkinter previews are also shared; either person can submit text and click GUI buttons. Downloads are always your current code. Select a file and click Delete file to remove it for both devices. The trash icon beside each file group deletes that group. The Explorer trash icon or Alt + Shift + X opens the confirmation to delete all workspace files. Download a ZIP backup first if needed.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room codes with trusted partners; the room code grants access to the workspace. Avoid passwords or sensitive information in shared files.</p>');
+$('helpBtn').onclick=()=>showModal('<button data-close class="close subtle">✕</button><h2>Python Live</h2><p><strong>Run:</strong> Select a Python file and click Run. Python runs locally in your browser; the first run loads the Python engine.</p><p><strong>Web projects:</strong> Open index.html, style.css and script.js (or create your own). Link the CSS and JS normally in HTML. Select the HTML page and click Run preview. Use Run preview again to reload, Stop preview to close the webpage, or Auto refresh to reload as your code changes. In a live room, either participant can run, stop or enable auto refresh for both browsers. Webpage clicks and form interactions remain independent.</p><p><strong>Input:</strong> Type into the terminal when the program asks for input. If your browser cannot support live input, use the pre-entered input lines box.</p><p><strong>Live room:</strong> Create a room and share its private room code. Both people can edit files. Click Follow partner to switch to their active file. Run a program from either device: both participants see its shared terminal and can answer input prompts. Supported Tkinter previews are also shared; either person can submit text and click GUI buttons. Downloads are always your current code. Select a file and click Delete file to remove it for both devices. The trash icon beside each file group deletes that group. The Explorer trash icon or Alt + Shift + X opens the confirmation to delete all workspace files. Download a ZIP backup first if needed.</p><p><strong>Lesson compatibility:</strong> NLTK uses single-line tokenisation; if the library cannot load, a limited fallback tokenizer is used. The supported Tkinter widgets are previewed as a browser GUI.</p><p><strong>Mobile:</strong> Use the coding keys or your usual on-screen keyboard, and the Editor/Console tabs for extra space.</p><p class="help">Only share room codes with trusted partners; the room code grants access to the workspace. Avoid passwords or sensitive information in shared files.</p>');
 // Shared terminal: exactly one browser executes a room's program. Both
 // participants receive the same ordered output and may answer a pending prompt.
 const livePhases=new Set(['starting','running','waiting','gui']);
@@ -465,9 +508,9 @@ const roomRunning=()=>!!(room&&sharedTerminal&&livePhases.has(sharedTerminal.pha
 const localRoomRunning=()=>!!(room&&localTerminal&&livePhases.has(localTerminal.phase));
 function refreshRunControls(){
  refreshHistoryButtons();
- const web=isWeb(active)&&!isBinary(files[active]);$('runBtn').textContent=web?'▶ Run preview':'▶ Run';$('runBtn').disabled=deleteInFlight||(web?!chooseWebEntry(active):runBusy||terminalStarting||roomRunning()||localRoomRunning()||!isPython(active)||isBinary(files[active]));
- const preview=webMode==='web'&&!!webPath;$('stopBtn').textContent=preview?'■ Stop preview':'■ Stop';$('stopBtn').disabled=preview?false:room?!(roomRunning()||localRoomRunning()):!runBusy&&!guiActive;
- $('clearBtn').disabled=!!room&&!sharedTerminal&&!localTerminal;updateWebControls();
+ const web=isWeb(active)&&!isBinary(files[active]);$('runBtn').textContent=web?'▶ Run preview':'▶ Run';$('runBtn').disabled=deleteInFlight||(web?sharedPreviewBusy||!chooseWebEntry(active):runBusy||terminalStarting||roomRunning()||localRoomRunning()||!isPython(active)||isBinary(files[active]));
+ const preview=webMode==='web'&&!!webPath;$('stopBtn').textContent=preview?'■ Stop preview':'■ Stop';$('stopBtn').disabled=preview?sharedPreviewBusy:room?!(roomRunning()||localRoomRunning()):!runBusy&&!guiActive;
+ $('webAuto').disabled=sharedPreviewBusy;$('webBtn').disabled=sharedPreviewBusy&&!webPath;$('clearBtn').disabled=!!room&&!sharedTerminal&&!localTerminal;updateWebControls();
  refreshGUIControls();$('terminalScope').textContent=room?(localTerminal?'Shared · running here':sharedTerminal?'Shared · '+sharedTerminal.owner_name:'Shared terminal'):'Python 3 · browser';
 }
 function renderOutputEntry(text,kind='out'){
@@ -721,7 +764,7 @@ function startLocalRun(path,snapshot){
 }
 async function run(){
  if(deleteInFlight)return;
- if(isWeb(active)){runWebPreview(chooseWebEntry(active));return;}
+ if(isWeb(active)){if(room)await requestSharedPreview('run',chooseWebEntry(active));else runWebPreview(chooseWebEntry(active));return;}
  if(runBusy||terminalStarting||roomRunning()||localRoomRunning()||!isPython(active))return;
  const path=active,snapshot={...files};
  if(!room){startLocalRun(path,snapshot);return;}
@@ -735,7 +778,7 @@ async function run(){
 }
 function stopLocal(){terminateLocal();appendOutput('\n[Program stopped]\n','system');setLocalTerminal('stopped','Stopped');}
 async function stop(){
- if(webMode==='web'&&webPath){resetWeb();refreshRunControls();return;}
+ if(webMode==='web'&&webPath){if(room)await requestSharedPreview('stop');else{resetWeb();refreshRunControls();}return;}
  if(!room){stopLocal();return;}
  if(localRoomRunning()){stopLocal();return;}
  if(!roomRunning())return;const epoch=roomEpoch;try{const r=await api('terminal/stop',{run_id:sharedTerminal.run_id});if(epoch===roomEpoch){applyTerminal(r.data.terminal);if(r.status!==200)toast(r.data.error||'Unable to stop the program.',true);}}catch{toast('Unable to send stop request.',true);}

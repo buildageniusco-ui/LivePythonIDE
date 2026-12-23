@@ -20,7 +20,7 @@ export function createState(files={}){
  const entries=Object.entries(files);
  if(entries.length>70)throw Error(`This project has ${entries.length} files; a shared room supports up to 70.`);
  for(const [p,c] of entries){if(!validPath(p))throw Error(`Invalid file name: ${p}`);if(typeof c!=='string')throw Error(`Could not read file: ${p}`);if(!validContent(c))throw Error(fileSizeError(p));}
- const s={files:entries.map(([path,content])=>({path,content,revision:1,deleted:0})),members:[],terminal:null};
+ const s={files:entries.map(([path,content])=>({path,content,revision:1,deleted:0})),members:[],terminal:null,preview:null};
  if(encodedLength(s)>MAX_PROJECT)throw Error(`Shared project is too large (${(encodedLength(s)/1000000).toFixed(2)} MB encoded; maximum 5.5 MB). Remove or compress some files.`);
  return s;
 }
@@ -35,7 +35,7 @@ function expire(t,now){
  return t;
 }
 function view(s,now){
- return {files:s.files.slice().sort((a,b)=>a.path.localeCompare(b.path)),members:s.members.filter(m=>m.seen>now-22000).sort((a,b)=>b.seen-a.seen).slice(0,10),terminal:expire(s.terminal,now)};
+ return {files:s.files.slice().sort((a,b)=>a.path.localeCompare(b.path)),members:s.members.filter(m=>m.seen>now-22000).sort((a,b)=>b.seen-a.seen).slice(0,10),terminal:expire(s.terminal,now),preview:s.preview??null};
 }
 export const stateView=view;
 function validGUI(g){
@@ -52,7 +52,7 @@ export function applyAction(input,path,b,now=Date.now()){
  // Never mutate the current Firebase snapshot in a transaction retry.
  const s=structuredClone(input);
  const commit=(data)=>encodedLength(s)<=MAX_STATE?result(200,data,s):error('Shared workspace limit reached. Remove or compress files before saving.',413);
- const projectCommit=(data)=>encodedLength({...s,members:[],terminal:null})<=MAX_PROJECT?commit(data):error('Shared project exceeds 5.5 MB encoded. Remove or compress some files.',413);
+ const projectCommit=(data)=>encodedLength({...s,members:[],terminal:null,preview:null})<=MAX_PROJECT?commit(data):error('Shared project exceeds 5.5 MB encoded. Remove or compress some files.',413);
  if(path==='state'){
   if(b.heartbeat&&isClient(b.client)&&typeof b.name==='string'&&b.name.length<=40&&typeof b.active==='string'&&b.active.length<=140){
    s.members=s.members.filter(m=>m.client!==b.client&&m.seen>now-22000).slice(0,9);
@@ -82,7 +82,22 @@ export function applyAction(input,path,b,now=Date.now()){
   const current=items.map(f=>find(f.path));
   if(current.some((f,i)=>!f||f.deleted||f.revision!==items[i].revision))return result(409,{error:'Files changed on another device. Review the selection and try again.',...(single?{file:current[0]||null}:{files:current.filter(Boolean)})});
   for(const f of current)Object.assign(f,{content:'',deleted:1,revision:f.revision+1});
+  if(s.preview?.running&&current.some(f=>f.path===s.preview.path))s.preview={...s.preview,running:false,revision:s.preview.revision+1};
   return commit(single?{file:current[0]}:{files:current});
+ }
+ if(path.startsWith('preview/')){
+  if(!isClient(b.client))return error('Invalid preview request');
+  const previous=s.preview,revision=(previous?.revision||0)+1;
+  if(path==='preview/run'){
+   const entry=find(b.path);
+   if(!validPath(b.path)||!/\.html?$/i.test(b.path)||!entry||entry.deleted||entry.content.startsWith('\u0000liveide-b64:'))return error('Choose a shared HTML file first');
+   s.preview={path:b.path,running:true,auto:previous?.auto??true,revision,generation:(previous?.generation||0)+1};
+  }else if(path==='preview/stop'||path==='preview/auto'){
+   if(!previous?.running||b.generation!==previous.generation)return result(409,{error:'The shared preview changed. Try again.',...view(s,now)});
+   if(path==='preview/auto'&&typeof b.auto!=='boolean')return error('Invalid auto refresh setting');
+   s.preview={...previous,revision,...(path==='preview/stop'?{running:false}:{auto:b.auto})};
+  }else return error('Not found',404);
+  return commit(view(s,now));
  }
  if(!path.startsWith('terminal/'))return error('Not found',404);
  let t=s.terminal=expire(s.terminal,now);

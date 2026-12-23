@@ -91,3 +91,33 @@ test('variable snapshot shared with partner, bounded, retained for older clients
  assert.deepEqual(s.terminal.variables,variables);
  r=run(s,'terminal/start',{client:other,run_id:'other-run1',name:'Student',path:'main.py'});assert.equal(r.status,200);assert.equal(r.state.terminal.variables,null);
 });
+
+test('shared preview run, refresh, stop, join and entry deletion are room-wide',()=>{
+ let s=createState({'index.html':'<h1>First</h1>','style.css':'h1{color:red}','main.py':'print(1)'});
+ assert.equal(stateView(s,now).preview,null);
+ assert.equal(run(s,'preview/run',{client,path:'main.py'}).status,400);
+ let r=run(s,'preview/run',{client,path:'index.html'});assert.equal(r.status,200);s=r.state;
+ assert.deepEqual(r.data.preview,{path:'index.html',running:true,auto:true,revision:1,generation:1});
+ assert.equal(stateView(s,now).preview.running,true);
+ r=run(s,'edit',{path:'index.html',content:'<h1>Second</h1>',revision:1});s=r.state;
+ assert.equal(stateView(s,now).files.find(f=>f.path==='index.html').content,'<h1>Second</h1>');
+ assert.equal(stateView(s,now).preview.generation,1);
+ r=run(s,'preview/auto',{client:other,generation:1,auto:false});assert.equal(r.status,200);s=r.state;
+ assert.equal(stateView(s,now).preview.auto,false);
+ r=run(s,'preview/run',{client:other,path:'index.html'});assert.equal(r.status,200);s=r.state;
+ assert.equal(s.preview.generation,2);assert.equal(s.preview.auto,false);
+ assert.equal(run(s,'preview/stop',{client,generation:1}).status,409);
+ r=run(s,'preview/stop',{client,generation:2});assert.equal(r.status,200);s=r.state;
+ assert.equal(stateView(s,now).preview.running,false);
+ r=run(s,'preview/run',{client:other,path:'index.html'});s=r.state;
+ r=run(s,'delete',{path:'index.html',revision:2});assert.equal(r.status,200);s=r.state;
+ assert.equal(stateView(s,now).preview.running,false);
+ assert.equal(run(s,'preview/run',{client,path:'index.html'}).status,400);
+});
+test('old rooms and Python terminal remain compatible with preview actions',()=>{
+ let s=createState({'index.html':'<p>Hi</p>','main.py':'x=1'});delete s.preview;
+ s=start(s);assert.equal(stateView(s,now).preview,null);
+ let r=run(s,'preview/run',{client:other,path:'index.html'});assert.equal(r.status,200);s=r.state;assert.equal(s.terminal.phase,'starting');
+ r=run(s,'terminal/update',{client,run_id,phase:'finished',status:'Finished',prompt:0,output:[],variables:{rows:[],limited:false}});
+ assert.equal(r.status,200);assert.equal(r.state.preview.running,true);
+});

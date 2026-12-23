@@ -1,4 +1,4 @@
-import { CODE_RE, createState, decodeState, stateView, applyAction } from './room-state.mjs?v=20261223-5';
+import { CODE_RE, createState, decodeState, stateView, applyAction } from './room-state.mjs?v=20261223-6';
 
 const config={
  apiKey:"AIzaSyD2jXpDRxlno0oAy7jsBcE0OJUxmhuaCh4",
