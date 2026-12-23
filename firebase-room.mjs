@@ -3,7 +3,7 @@ import { CODE_RE, createState, decodeState, stateView, applyAction } from './roo
 const config={
  apiKey:"AIzaSyD2jXpDRxlno0oAy7jsBcE0OJUxmhuaCh4",
  authDomain:"liveide-4f6ca.firebaseapp.com",
- databaseURL:"https://liveide-4f6ca-default-rtdb.firebaseio.com",
+ databaseURL:"https://liveide-4f6ca-default-rtdb.asia-southeast1.firebasedatabase.app",
  projectId:"liveide-4f6ca",
  storageBucket:"liveide-4f6ca.firebasestorage.app",
  messagingSenderId:"436408334183",
