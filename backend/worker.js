@@ -112,6 +112,19 @@ async function handle(req,env){
    if(!result.meta.changes)return reply({error:'File changed on another device',file:item},409);
    await db.prepare('UPDATE rooms SET updated=? WHERE id=?').bind(Date.now(),id).run();return reply({file:item});
  }
+ if(path==='/api/delete-many'){
+   const expected=b.files;
+   if(!Array.isArray(expected)||!expected.length||expected.length>70||expected.some(f=>!f||!validPath(f.path)||!Number.isSafeInteger(f.revision)||f.revision<=0)||new Set(expected.map(f=>f.path)).size!==expected.length)return reply({error:'Invalid bulk deletion'},400);
+   const encoded=JSON.stringify(expected);
+   // Match every requested revision before deleting anything. The check and
+   // all tombstones belong to one atomic SQLite statement.
+   const result=await db.prepare("WITH expected(path,revision) AS MATERIALIZED (SELECT json_extract(value,'$.path'),json_extract(value,'$.revision') FROM json_each(?)), verified(ok) AS MATERIALIZED (SELECT count(*)=(SELECT count(*) FROM expected) FROM files f JOIN expected e ON f.path=e.path AND f.revision=e.revision WHERE f.room=? AND f.deleted=0) UPDATE files SET content='',deleted=1,revision=revision+1 WHERE room=? AND deleted=0 AND path IN (SELECT path FROM expected) AND (SELECT ok FROM verified) RETURNING path,content,revision,deleted").bind(encoded,id,id).all();
+   if(result.results.length!==expected.length){
+    const current=await db.prepare("SELECT path,content,revision,deleted FROM files WHERE room=? AND path IN (SELECT json_extract(value,'$.path') FROM json_each(?))").bind(id,encoded).all();
+    return reply({error:'Files changed on another device. Review the selection and try again.',files:current.results},409);
+   }
+   await db.prepare('UPDATE rooms SET updated=? WHERE id=?').bind(Date.now(),id).run();return reply({files:result.results});
+ }
  if(path==='/api/delete'){
    if(!validPath(b.path)||!Number.isInteger(b.revision)||b.revision<=0)return reply({error:'Invalid file deletion'},400);
    const result=await db.prepare("UPDATE files SET content='',deleted=1,revision=revision+1 WHERE room=? AND path=? AND revision=? AND deleted=0").bind(id,b.path,b.revision).run();
