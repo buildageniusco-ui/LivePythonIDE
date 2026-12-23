@@ -44,6 +44,9 @@ function validGUI(g){
  const seen=new Set();
  return g.widgets.every(w=>{if(!w||!widgetID(w.id)||seen.has(w.id)||!['Entry','Button','Label','ScrolledText'].includes(w.kind)||typeof w.text!=='string'||w.text.length>1000||typeof w.value!=='string'||w.value.length>20000||typeof w.disabled!=='boolean'||!Number.isSafeInteger(w.stamp)||w.stamp<0)return false;seen.add(w.id);return true;});
 }
+function validVariables(v){
+ return v==null||(plain(v)&&typeof v.limited==='boolean'&&Array.isArray(v.rows)&&v.rows.length<=120&&v.rows.every(x=>plain(x)&&typeof x.name==='string'&&x.name.length<=360&&typeof x.type==='string'&&x.type.length<=360&&typeof x.value==='string'&&x.value.length<=24000&&typeof x.truncated==='boolean')&&encodedLength(v)<=50000);
+}
 export function applyAction(input,path,b,now=Date.now()){
  if(!plain(b))return error('Invalid request');
  // Never mutate the current Firebase snapshot in a transaction retry.
@@ -89,17 +92,17 @@ export function applyAction(input,path,b,now=Date.now()){
   if(!isClient(b.client)||!isClient(b.run_id)||!validPath(b.path)||!b.path.toLowerCase().endsWith('.py')||typeof b.name!=='string'||b.name.length>40)return error('Invalid terminal request');
   if(t?.run_id===b.run_id&&t.owner===b.client&&running.has(t.phase))return result(200,{terminal:t});
   if(t&&running.has(t.phase))return terminalResult('A Python program is already running in this room.');
-  t=s.terminal={run_id:b.run_id,owner:b.client,owner_name:b.name.trim()||'Partner',path:b.path,phase:'starting',status:'Starting Python…',output:[],gui:null,gui_event:null,gui_last_event:null,prompt:0,answer:null,stop_requested:0,clear_requested:0,revision:(t?.revision||0)+1,lease_until:now+30000};
+  t=s.terminal={run_id:b.run_id,owner:b.client,owner_name:b.name.trim()||'Partner',path:b.path,phase:'starting',status:'Starting Python…',output:[],variables:null,gui:null,gui_event:null,gui_last_event:null,prompt:0,answer:null,stop_requested:0,clear_requested:0,revision:(t?.revision||0)+1,lease_until:now+30000};
   return commit({terminal:t});
  }
  if(!isClient(b.run_id))return error('Invalid run ID');
  const current=t&&t.run_id===b.run_id;
  if(path==='terminal/update'){
   if(!isClient(b.client)||!phases.has(b.phase)||typeof b.status!=='string'||b.status.length>200||!Number.isSafeInteger(b.prompt)||b.prompt<0||!Array.isArray(b.output)||b.output.length>500||b.output.some(x=>!x||typeof x.text!=='string'||!['out','err','input','system'].includes(x.kind)))return error('Invalid terminal update');
-  if(encodedLength(b.output)>120000||!validGUI(b.gui)||encodedLength(b.gui??null)>120000||(b.gui_ack!=null&&!isClient(b.gui_ack)))return error('Terminal or GUI output too large or invalid');
+  if(encodedLength(b.output)>120000||!validVariables(b.variables)||!validGUI(b.gui)||encodedLength(b.gui??null)>120000||(b.gui_ack!=null&&!isClient(b.gui_ack)))return error('Terminal or GUI output too large or invalid');
   if(!current||t.owner!==b.client||!running.has(t.phase)||t.prompt>b.prompt)return terminalResult('The shared execution has ended or moved to another device.');
   const active=running.has(b.phase);
-  return update({phase:b.phase,status:b.status,output:b.output,gui:active?b.gui??null:null,gui_event:!active||t.gui_event?.id===b.gui_ack?null:t.gui_event,answer:b.phase==='waiting'&&t.prompt===b.prompt?t.answer:null,prompt:b.prompt,stop_requested:active?t.stop_requested:0,lease_until:now+30000});
+  return update({phase:b.phase,status:b.status,output:b.output,variables:b.variables===undefined?t.variables??null:b.variables,gui:active?b.gui??null:null,gui_event:!active||t.gui_event?.id===b.gui_ack?null:t.gui_event,answer:b.phase==='waiting'&&t.prompt===b.prompt?t.answer:null,prompt:b.prompt,stop_requested:active?t.stop_requested:0,lease_until:now+30000});
  }
  if(path==='terminal/input'){
   if(!Number.isSafeInteger(b.prompt)||b.prompt<1||typeof b.text!=='string'||new TextEncoder().encode(b.text).length>65536)return error('Invalid terminal input');
@@ -124,3 +127,4 @@ export function applyAction(input,path,b,now=Date.now()){
  }
  return error('Not found',404);
 }
+

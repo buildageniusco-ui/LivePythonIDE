@@ -77,3 +77,17 @@ test('large image files fit the same per-file limit as local uploads; project bu
  assert.throws(()=>createState({'cat.jpg':image,'cat1.png':image,'cat2.jpg':image}),/Shared project is too large/);
  const r=run(s,'edit',{path:'cat2.jpg',content:image,revision:0}); assert.equal(r.status,413);
 });
+
+
+test('variable snapshot shared with partner, bounded, retained for older clients and reset on new run',()=>{
+ let s=start(createState({'main.py':'greeting="hi"'}));
+ const b={client,run_id,phase:'running',status:'Running',prompt:0,output:[]};
+ const variables={rows:[{name:'greeting',type:'str',value:"'hi'",truncated:false},{name:'long',type:'str',value:'x'.repeat(12000),truncated:false}],limited:false};
+ let r=run(s,'terminal/update',{...b,variables});assert.equal(r.status,200);s=r.state;
+ assert.deepEqual(stateView(s,now).terminal.variables,variables);
+ assert.equal(run(s,'terminal/update',{...b,variables:{rows:Array(121).fill(variables.rows[0]),limited:false}}).status,400);
+ assert.equal(run(s,'terminal/update',{...b,variables:{rows:Array(5).fill(variables.rows[1]),limited:false}}).status,400);
+ r=run(s,'terminal/update',{...b,phase:'finished'});assert.equal(r.status,200);s=r.state;
+ assert.deepEqual(s.terminal.variables,variables);
+ r=run(s,'terminal/start',{client:other,run_id:'other-run1',name:'Student',path:'main.py'});assert.equal(r.status,200);assert.equal(r.state.terminal.variables,null);
+});

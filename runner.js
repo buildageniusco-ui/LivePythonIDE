@@ -137,6 +137,47 @@ sys.modules["nltk.tokenize"] = _tokenize`);
 }
 function ensureDir(path){const parts=path.split('/').slice(0,-1);let dir='/lesson';for(const p of parts){dir+='/'+p;try{py.FS.mkdir(dir)}catch{}}}
 function changedFiles(){let updates={};for(const [p,old] of Object.entries(currentFiles)){if(old.startsWith('\u0000liveide-b64:'))continue;if(!p.endsWith('.json')&&!p.endsWith('.txt')&&!p.endsWith('.csv'))continue;try{const value=py.FS.readFile('/lesson/'+p,{encoding:'utf8'});if(value!==old){updates[p]=value;currentFiles[p]=value;}}catch{}}if(Object.keys(updates).length)emit('files',{updates});}
+// Inspect a fresh run's globals without adding helper names to the student's scope.
+function collectVariables(scope){
+ let ctx;
+ try{
+  ctx=py.runPython('dict()');ctx.set('student_scope',scope);
+  const raw=py.runPython(`
+import json, types, reprlib
+class _SafeRepr(reprlib.Repr):
+    def repr_instance(self, obj, level):
+        return '<' + type(obj).__name__ + ' object>'
+r = _SafeRepr()
+r.maxstring = 12000
+r.maxother = 12000
+r.maxlong = 1000
+r.maxlist = r.maxtuple = r.maxdict = r.maxset = r.maxfrozenset = 100
+r.maxlevel = 6
+rows = []
+limited = False
+for name, value in student_scope.items():
+    if name.startswith('__') or isinstance(value, (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, type)):
+        continue
+    if len(rows) >= 120:
+        limited = True
+        break
+    try:
+        shown = r.repr(value)
+    except BaseException:
+        shown = '<value unavailable>'
+    clipped = len(shown) > 12000 or '...' in shown
+    limited = limited or clipped
+    rows.append({'name': name[:180], 'type': type(value).__name__[:180], 'value': shown[:12000], 'truncated': clipped})
+json.dumps({'rows': rows, 'limited': limited}, ensure_ascii=True)
+`,{globals:ctx});
+  const snapshot=JSON.parse(raw);
+  // Leave room in the shared Firebase document for files, console and GUI.
+  let total=32,rows=[],limited=snapshot.limited;
+  for(const v of snapshot.rows){const n=JSON.stringify(v).length+1;if(total+n>48000){limited=true;continue;}rows.push(v);total+=n;}
+  emit('variables',{path:currentPath,snapshot:{rows,limited}});
+ }catch(e){emit('variables',{path:currentPath,snapshot:{rows:[],limited:true}});}
+ finally{ctx?.destroy();}
+}
 self._ide_input=readInput;
 self._ide_output=write;
 self._ide_gui=guiEvent;
@@ -159,10 +200,11 @@ onmessage=async ev=>{
    emit('status',{text:'Running '+currentPath.split('/').pop()});
    let scope=py.runPython('dict(__name__="__main__", __file__='+JSON.stringify('/lesson/'+currentPath)+')');
    try { await py.runPythonAsync(code,{globals:scope,filename:currentPath}); }
-   finally {scope.destroy();}
+   finally {try{collectVariables(scope);}finally{scope.destroy();}}
    changedFiles();emit('done',{gui});
   }catch(e){write(String(e)+'\n','err');emit('done',{gui:false,error:true});}finally{running=false;}
  }else if(m.type==='guiEvent'){
   try{if(!py||!gui)return;const f=py.globals.get('_ide_callback');try{f(m.id,JSON.stringify(m.values||{}));}finally{f.destroy();}changedFiles();}catch(e){write(String(e)+'\n','err');}finally{emit('guiEventDone',{event_id:m.event_id});}
  }
 };
+
