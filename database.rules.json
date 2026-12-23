@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null && $roomCode.matches(/^[A-Z2-9]{12}$/) && (!data.exists() || data.child('expiresAt').val() > now)",
+        ".write": "auth != null && $roomCode.matches(/^[A-Z2-9]{12}$/) && ((!data.exists() && newData.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 86400000) || (data.exists() && !newData.exists() && data.child('ownerUid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['ownerUid', 'createdAt', 'expiresAt', 'state'])",
+        "ownerUid": {
+          ".validate": "newData.isString()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "expiresAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "state": {
+          ".write": "auth != null && $roomCode.matches(/^[A-Z2-9]{12}$/) && data.parent().child('expiresAt').val() > now && newData.isString()",
+          ".validate": "newData.isString() && newData.val().length <= 1500000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createState, decodeState, applyAction, stateView } from './room-state.mjs';
+const now=1750000000000, client='client-12345', other='client-67890', run_id='run-12345678';
+const run=(s,path,b,at=now)=>applyAction(s,path,b,at);
+const start=s=>run(s,'terminal/start',{client,run_id,name:'Teacher',path:'main.py'}).state;
+test('create validates files, decode round trips, state sorted',()=>{
+ const s=createState({'z.py':'print(1)','a.py':'x=1'});
+ assert.deepEqual(decodeState(JSON.stringify(s)),s);
+ assert.equal(stateView(s,now).files[0].path,'a.py');
+ assert.throws(()=>createState({'../x.py':'bad'}));
+});
+test('file revision conflict, delete, restore, atomic bulk delete',()=>{
+ let s=createState({'main.py':'x=0','a.py':'a=0'});
+ const r=run(s,'edit',{path:'main.py',revision:1,content:'x=1'});
+ assert.equal(r.status,200); assert.equal(s.files[0].content,'x=0');s=r.state;
+ assert.equal(run(s,'edit',{path:'main.py',revision:1,content:'stale'}).status,409);
+ assert.equal(run(s,'delete-many',{files:[{path:'main.py',revision:2},{path:'a.py',revision:2}]}).status,409);
+ assert.equal(s.files.every(f=>!f.deleted),true);
+ s=run(s,'delete-many',{files:[{path:'main.py',revision:2},{path:'a.py',revision:1}]}).state;
+ assert.equal(s.files.every(f=>f.deleted===1),true);
+ assert.equal(run(s,'edit',{path:'main.py',revision:3,content:'x=2'}).status,409);
+ s=run(s,'edit',{path:'main.py',revision:3,content:'x=2',restore:true}).state;
+ assert.equal(s.files[0].deleted,0);
+});
+test('heartbeats and expiration',()=>{
+ let s=createState();
+ s=run(s,'state',{client,name:'Tutor',active:'',heartbeat:true}).state;
+ assert.equal(stateView(s,now).members.length,1);
+ assert.equal(stateView(s,now+23000).members.length,0);
+});
+test('single runner, lease timeout, terminal revision, first answer wins',()=>{
+ let s=start(createState({'main.py':'print(1)'}));
+ assert.equal(run(s,'terminal/start',{client:other,run_id:'other-run1',name:'Student',path:'main.py'}).status,409);
+ let b={client,run_id,phase:'waiting',status:'Waiting',prompt:1,output:[]};
+ s=run(s,'terminal/update',b).state;
+ s=run(s,'terminal/input',{run_id,prompt:1,text:'hello'}).state;
+ assert.equal(run(s,'terminal/input',{run_id,prompt:1,text:'duplicate'}).status,409);
+ s=run(s,'terminal/update',b).state;
+ assert.equal(s.terminal.answer,'hello');
+ assert.equal(run(s,'terminal/update',{...b,client:other}).status,409);
+ s=run(s,'terminal/stop',{run_id}).state;
+ assert.equal(s.terminal.stop_requested,1);
+ assert.equal(stateView(s,now+31000).terminal.phase,'stopped');
+ assert.equal(run(s,'terminal/start',{client:other,run_id:'other-run1',name:'Student',path:'main.py'},now+31000).status,200);
+});
+test('GUI actions are queued once and acknowledgement clears them',()=>{
+ let s=start(createState({'main.py':'print(1)'}));
+ const gui={title:'test',version:1,widgets:[{id:'1',kind:'Button',text:'OK',value:'',disabled:false,stamp:0},{id:'2',kind:'Entry',text:'',value:'',disabled:false,stamp:0}]};
+ const b={client,run_id,phase:'gui',status:'GUI',prompt:0,output:[],gui};
+ s=run(s,'terminal/update',b).state;
+ const event={run_id,event_id:'event-123',widget:'1',values:{'2':'hi'}};
+ s=run(s,'terminal/gui-event',event).state;
+ assert.equal(s.terminal.gui_event.values['2'],'hi');
+ assert.equal(run(s,'terminal/gui-event',event).status,200);
+ assert.equal(run(s,'terminal/gui-event',{...event,event_id:'event-456'}).status,409);
+ s=run(s,'terminal/update',{...b,gui_ack:'event-123'}).state;
+ assert.equal(s.terminal.gui_event,null);
+});
