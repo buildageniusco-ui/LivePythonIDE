@@ -1,4 +1,4 @@
-import { CODE_RE, createState, decodeState, stateView, applyAction } from './room-state.mjs?v=20261223-2';
+import { CODE_RE, createState, decodeState, stateView, applyAction } from './room-state.mjs?v=20261223-3';
 
 const config={
  apiKey:"AIzaSyD2jXpDRxlno0oAy7jsBcE0OJUxmhuaCh4",
@@ -83,9 +83,9 @@ export function leaveRoom(code){
 }
 export async function api(path,body,code){
  try{
+  const state=path==='create'?createState(body.files):null;
   const f=await bounded(connect(),16000);
   if(path==='create'){
-   const state=createState(body.files);
    // Creating a room is one conditional HTTPS write; no preliminary read.
    for(let attempt=0;attempt<4;attempt++){
     const id=newCode(),now=Date.now();
@@ -93,7 +93,7 @@ export async function api(path,body,code){
     const write=await rest(f,'rooms/'+id,{method:'PUT',headers:{'Content-Type':'application/json','If-Match':'null_etag'},body:JSON.stringify(record)});
     if(write.status===200)return {status:200,data:{id,...stateView(state,now)}};
     if(write.status===412)continue;
-    if(write.status===401||write.status===403)return failure(403,'Firebase rules rejected the 5-character code. Publish the updated LiveIDE database.rules.json rules and try again.');
+    if(write.status===401||write.status===403)return failure(403,JSON.stringify(state).length>1500000?'Firebase rejected the larger project. Publish the updated LiveIDE database rules (6 MB state limit) and try again.':'Firebase rules rejected the room. Check the published LiveIDE database rules and anonymous authentication.');
     return failure(write.status,'Firebase could not create a room. Try again.');
    }
    return failure(503,'Unable to create a unique room code. Try again.');

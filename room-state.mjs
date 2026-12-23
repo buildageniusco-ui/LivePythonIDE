@@ -1,12 +1,15 @@
 // A deterministic shared-room protocol. Firebase stores the entire state as a
 // JSON string so each mutation has one atomic compare-and-set transaction.
 export const CODE_RE=/^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/;
-export const MAX_STATE=1500000;
+export const MAX_STATE=6000000;
+export const MAX_PROJECT=5500000; // Reserve space for terminal, GUI and participants.
+export const MAX_FILE=2800000; // A 2 MiB binary upload plus base64 overhead.
 const phases=new Set(['starting','running','waiting','gui','finished','error','stopped']);
 const running=new Set(['starting','running','waiting','gui']);
 const isClient=s=>typeof s==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(s);
 const validPath=p=>typeof p==='string'&&p.length<=140&&p.split('/').every(x=>x&&x!=='.'&&x!=='..'&&x.trim()===x&&!/[\\\x00-\x1f\x7f]/u.test(x))&&!['__proto__','constructor','prototype'].includes(p);
-const validContent=s=>typeof s==='string'&&s.length<=1200000;
+const validContent=s=>typeof s==='string'&&s.length<=MAX_FILE;
+const fileSizeError=p=>`File "${p}" exceeds the 2 MiB shared-file limit. Use a smaller file.`;
 const widgetID=s=>typeof s==='string'&&/^\d{1,10}$/.test(s);
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const encodedLength=x=>JSON.stringify(x).length;
@@ -15,9 +18,10 @@ const error=(message,status=400)=>result(status,{error:message});
 export function createState(files={}){
  if(!plain(files))throw Error('Invalid project files');
  const entries=Object.entries(files);
- if(entries.length>70||entries.some(([p,c])=>!validPath(p)||!validContent(c)))throw Error('Invalid project files');
+ if(entries.length>70)throw Error(`This project has ${entries.length} files; a shared room supports up to 70.`);
+ for(const [p,c] of entries){if(!validPath(p))throw Error(`Invalid file name: ${p}`);if(typeof c!=='string')throw Error(`Could not read file: ${p}`);if(!validContent(c))throw Error(fileSizeError(p));}
  const s={files:entries.map(([path,content])=>({path,content,revision:1,deleted:0})),members:[],terminal:null};
- if(encodedLength(s)>MAX_STATE)throw Error('Project is too large for a shared room');
+ if(encodedLength(s)>MAX_PROJECT)throw Error(`Shared project is too large (${(encodedLength(s)/1000000).toFixed(2)} MB encoded; maximum 5.5 MB). Remove or compress some files.`);
  return s;
 }
 export function decodeState(raw){
@@ -44,7 +48,8 @@ export function applyAction(input,path,b,now=Date.now()){
  if(!plain(b))return error('Invalid request');
  // Never mutate the current Firebase snapshot in a transaction retry.
  const s=structuredClone(input);
- const commit=(data)=>encodedLength(s)<=MAX_STATE?result(200,data,s):error('Shared workspace limit reached',413);
+ const commit=(data)=>encodedLength(s)<=MAX_STATE?result(200,data,s):error('Shared workspace limit reached. Remove or compress files before saving.',413);
+ const projectCommit=(data)=>encodedLength({...s,members:[],terminal:null})<=MAX_PROJECT?commit(data):error('Shared project exceeds 5.5 MB encoded. Remove or compress some files.',413);
  if(path==='state'){
   if(b.heartbeat&&isClient(b.client)&&typeof b.name==='string'&&b.name.length<=40&&typeof b.active==='string'&&b.active.length<=140){
    s.members=s.members.filter(m=>m.client!==b.client&&m.seen>now-22000).slice(0,9);
@@ -57,15 +62,16 @@ export function applyAction(input,path,b,now=Date.now()){
  const find=p=>s.files.find(f=>f.path===p);
  const liveCount=()=>s.files.filter(f=>!f.deleted).length;
  if(path==='edit'){
-  if(!validPath(b.path)||!validContent(b.content)||!Number.isSafeInteger(b.revision)||b.revision<0)return error('Invalid file update');
+  if(!validPath(b.path)||typeof b.content!=='string'||!Number.isSafeInteger(b.revision)||b.revision<0)return error('Invalid file update');
+  if(!validContent(b.content))return error(fileSizeError(b.path),413);
   const f=find(b.path);
   if(!f&&b.revision===0){
    if(liveCount()>=70||s.files.length>=300)return error('Room file limit reached');
-   const file={path:b.path,content:b.content,revision:1,deleted:0};s.files.push(file);return commit({file});
+   const file={path:b.path,content:b.content,revision:1,deleted:0};s.files.push(file);return projectCommit({file});
   }
   if(!f||f.revision!==b.revision||(f.deleted&&b.restore!==true))return result(409,{error:'File changed on another device',file:f||null});
   if(f.deleted&&liveCount()>=70)return error('Room file limit reached');
-  Object.assign(f,{content:b.content,deleted:0,revision:f.revision+1});return commit({file:f});
+  Object.assign(f,{content:b.content,deleted:0,revision:f.revision+1});return projectCommit({file:f});
  }
  if(path==='delete'||path==='delete-many'){
   const single=path==='delete',items=single?[b]:b.files;

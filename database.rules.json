@@ -18,7 +18,7 @@
         },
         "state": {
           ".write": "auth != null && $roomCode.matches(/^([A-Z2-9]{5}|[A-Z2-9]{12})$/) && data.parent().child('expiresAt').val() > now && newData.isString()",
-          ".validate": "newData.isString() && newData.val().length <= 1500000"
+          ".validate": "newData.isString() && newData.val().length <= 6000000"
         },
         "$other": {
           ".validate": false

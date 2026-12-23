@@ -66,5 +66,14 @@ test('arbitrary safe names, binary payloads, existing and short room codes',asyn
  assert.equal(run(s,'edit',{path:'icon.ico',content:bytes,revision:0}).status,200);
  assert.throws(()=>createState({'../photo.png':bytes}));
  assert.throws(()=>createState({'constructor':bytes}));
- assert.throws(()=>createState({'huge.bin':'x'.repeat(1200001)}));
+ assert.throws(()=>createState({'huge.bin':'x'.repeat(2800001)}));
+});
+
+test('large image files fit the same per-file limit as local uploads; project budget names the cause',()=>{
+ const image='\u0000liveide-b64:'+ 'A'.repeat(1900000);
+ const s=createState({'cat.jpg':image,'cat1.png':image,'index.html':'<img src="cat.jpg">'});
+ assert.equal(s.files.length,3);assert.deepEqual(decodeState(JSON.stringify(s)),s);
+ assert.throws(()=>createState({'huge.png':'x'.repeat(2800001)}),/huge\.png/);
+ assert.throws(()=>createState({'cat.jpg':image,'cat1.png':image,'cat2.jpg':image}),/Shared project is too large/);
+ const r=run(s,'edit',{path:'cat2.jpg',content:image,revision:0}); assert.equal(r.status,413);
 });
