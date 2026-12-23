@@ -34,10 +34,19 @@ async function subscribe(f,code){
  const snapshot=await f.get(ref);
  if(!snapshot.exists())return null;
  const session={ref,state:decodeState(snapshot.val()),error:null,unsubscribe:null};
- session.unsubscribe=f.onValue(ref,snap=>{
-  try{session.state=snap.exists()?decodeState(snap.val()):null;session.error=null;}
-  catch(e){session.error=e;}
- },e=>{session.error=e;});
+ // Wait for the listener's first snapshot before doing a transaction. get()
+ // alone does not guarantee that the transaction's local cache is hydrated.
+ try{
+  await new Promise((resolve,reject)=>{
+   let first=true;
+   const timer=setTimeout(()=>{first=false;reject(Error('Room connection timed out. Try again.'));},15000);
+   const ready=(err)=>{if(!first)return;first=false;clearTimeout(timer);err?reject(err):resolve();};
+   session.unsubscribe=f.onValue(ref,snap=>{
+    try{session.state=snap.exists()?decodeState(snap.val()):null;session.error=null;ready();}
+    catch(e){session.error=e;ready(e);}
+   },e=>{session.error=e;ready(e);});
+  });
+ }catch(e){session.unsubscribe?.();throw e;}
  sessions.set(code,session);return session;
 }
 export function leaveRoom(code){
@@ -59,12 +68,13 @@ export async function api(path,body,code){
    return failure(503,'Unable to create a unique room code. Try again.');
   }
   if(!CODE_RE.test(code||''))return failure(400,'Invalid room code');
+  const isFirstJoin=!sessions.has(code);
   const session=await subscribe(f,code);
   if(!session)return failure(404,'Room code not found or expired');
   if(session.error)throw session.error;
   if(!session.state)return failure(404,'Room code not found or expired');
   if(online===false)return failure(503,'Firebase disconnected. Your local edits are preserved.');
-  if(path==='state'&&!body.heartbeat)return {status:200,data:stateView(session.state,Date.now())};
+  if(path==='state'&&(!body.heartbeat||isFirstJoin))return {status:200,data:stateView(session.state,Date.now())};
   let answer;
   // Firebase retries this handler after concurrent writes: it recomputes all
   // checks from the latest snapshot, preserving version conflicts atomically.
