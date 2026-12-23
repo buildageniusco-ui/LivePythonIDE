@@ -1,6 +1,6 @@
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'cross-origin-isolated=(self)'};
 const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
-const validPath=p=>typeof p==='string' && p.length<=140 && /^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md)$/i.test(p);
+const validPath=p=>typeof p==='string' && p.length<=140 && /^[\w .-]+(?:\/[\w .-]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&x.trim()===x)&&/\.(py|json|txt|csv|md|html?|css|js|mjs)$/i.test(p);
 const validContent=s=>typeof s==='string' && s.length<=125000;
 const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');
 async function getState(db,id){const files=(await db.prepare('SELECT path,content,revision,deleted FROM files WHERE room=? ORDER BY path').bind(id).all()).results; const members=(await db.prepare('SELECT client,name,active_file,seen FROM members WHERE room=? AND seen>? ORDER BY seen DESC LIMIT 10').bind(id,Date.now()-22000).all()).results;return {files,members,terminal:await terminalState(db,id)};}
