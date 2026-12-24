@@ -57,6 +57,11 @@ function showBinary(p){
 }
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const parse=(s,d)=>{try{return JSON.parse(s)||d}catch{return d}};
+const ROOM_SESSION_KEY='pylive-active-room';
+function readRoomSession(){try{return parse(sessionStorage.getItem(ROOM_SESSION_KEY),null);}catch{return null;}}
+function saveRoomSession(){if(!room)return;const value={token:room,name,client};try{sessionStorage.setItem(ROOM_SESSION_KEY,JSON.stringify(value));}catch{}storage.set('pylive-resume-'+room,JSON.stringify(value));}
+function clearRoomSession(token){try{sessionStorage.removeItem(ROOM_SESSION_KEY);}catch{}try{localStorage.removeItem('pylive-resume-'+token);}catch{}}
+
 let files={},baselines={},revisions={},dirty=new Set(),deletedFiles=new Set(),deleteInFlight=false,active='',room='',client=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now(),name=storage.get('pylive-name')||'Partner',syncBusy=false,connected=false,heartbeatAt=0,partner=null,follow=false,conflict=null,roomEpoch=0,timer=null,toastTimer=null;
 const extension=p=>{const n=p.split('/').pop();return n.includes('.')?n.split('.').pop().toLowerCase():'';};
 const isHTML=p=>/\.html?$/i.test(p),isWeb=p=>/\.(html?|css|js|mjs)$/i.test(p),isPython=p=>/\.py$/i.test(p);
@@ -429,18 +434,38 @@ async function enterRoom(token,initial=null,preferLocal=false){
  let s=initial;if(!s){try{const r=await api('state',{client,name,active,heartbeat:true},token);if(r.status!==200)throw Error(r.data.error);s=r.data;}catch(e){toast(e.message||'Unable to join room',true);return false;}}
  roomEpoch++;editHistory.clear();room=token;resetTerminalForRoom();resetSharedPreview();connected=true;heartbeatAt=0;follow=false;partner=null;conflict=null;
  const cached=parse(storage.get('pylive-'+token),null);
- if(cached&&preferLocal&&cached.files){files=cached.files;baselines=cached.baselines||{};revisions=cached.revisions||{};if(cached.compactBaselines)for(const p of Object.keys(files))if(revisions[p]>0&&!Object.hasOwn(baselines,p))baselines[p]=files[p];dirty=new Set(cached.dirty||[]);deletedFiles=new Set(cached.deleted||[]);active=Object.hasOwn(files,cached.active)?cached.active:'';for(const f of s.files)reconcile(f);selectFile(active||Object.keys(files)[0]);}
+ if(cached&&preferLocal&&cached.files){restoreCachedRoom(cached,s.files);}
  else initState(s.files,active);
- history.replaceState(null,'','#room='+room);if(!conflict)closeModal();renderConnection();applyTerminal(s.terminal,true);applySharedPreview(s);scheduleSync(20);return true;
+ saveRoomSession();history.replaceState(null,'','#room='+room);if(!conflict)closeModal();renderConnection();applyTerminal(s.terminal,true);applySharedPreview(s);scheduleSync(20);return true;
 }
 $('roomBtn').onclick=()=>{showModal('<button data-close class="close subtle">✕</button><h2>Create a live room</h2><p>All current files will be copied into a new private coding room. Share its room code with your student. The room expires after 24 hours. Both of you can edit, run the shared terminal and download files.</p><label>Your display name</label><input id="roomName" maxlength="40" placeholder="Teacher" value=""><p id="projectInfo" class="help"></p><p id="createError" role="alert" style="color:var(--red)"></p><div class="actions"><button class="primary" id="createNow">Create room</button></div>');$('roomName').value=name==='Partner'?'Teacher':name;$('projectInfo').textContent=Object.keys(files).length+' files · '+(projectSize(files)/1000000).toFixed(2)+' / 5.5 MB encoded';$('createNow').onclick=async()=>{name=$('roomName').value.trim()||'Teacher';storage.set('pylive-name',name);$('createNow').disabled=true;$('createNow').textContent='Creating…';$('createError').textContent='';try{const r=await api('create',{files},'');if(r.status!==200)throw Error(r.data.error);await enterRoom(r.data.id,r.data);shareDialog();}catch(e){toast(e.message||'Room could not be created',true);const b=$('createNow');if(b){b.disabled=false;b.textContent='Try again';$('createError').textContent=e.message||'Room could not be created';}}};};
+function restoreCachedRoom(cached,remoteFiles=[]){
+ files=cached.files||{};baselines=cached.baselines||{};revisions=cached.revisions||{};
+ if(cached.compactBaselines)for(const p of Object.keys(files))if(revisions[p]>0&&!Object.hasOwn(baselines,p))baselines[p]=files[p];
+ dirty=new Set(cached.dirty||[]);deletedFiles=new Set(cached.deleted||[]);active=Object.hasOwn(files,cached.active)?cached.active:'';
+ for(const f of remoteFiles)reconcile(f);
+ selectFile(active||Object.keys(files)[0]);
+}
+function resumeRoom(session){
+ const token=tokenFrom(session.token);if(!token)return false;
+ // Restore only the active session. Never put unsynced room edits in the solo workspace.
+ const cached=parse(storage.get('pylive-'+token),null);
+ name=typeof session.name==='string'&&session.name.trim()?session.name.trim().slice(0,40):name;
+ if(typeof session.client==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(session.client))client=session.client;
+ roomEpoch++;editHistory.clear();room=token;connected=false;heartbeatAt=0;follow=false;partner=null;conflict=null;
+ resetTerminalForRoom();resetSharedPreview();
+ if(cached?.files)restoreCachedRoom(cached);else initState([],'');
+ saveRoomSession();history.replaceState(null,'','#room='+room);renderConnection();
+ setSaved('Reconnecting…');scheduleSync(20);
+ return true;
+}
 function shareDialog(){showModal('<button data-close class="close subtle">✕</button><h2>Invite your partner</h2><p>Share this private code with your student. Anyone with the code can edit the shared files; keep it between coding partners.</p><label>Room code</label><div class="controls"><input id="inviteLink" readonly><button class="primary" id="copyNow">Copy</button></div><div class="actions"><button data-close id="doneShare">Done</button></div>');$('inviteLink').value=displayRoomCode(room);$('doneShare').onclick=closeModal;$('copyNow').onclick=()=>copyInvite();}
 async function copyInvite(){try{await navigator.clipboard.writeText(displayRoomCode(room));toast('Room code copied');}catch{$('inviteLink')?.select();toast('Select and copy the room code');}}
 $('shareBtn').onclick=shareDialog;
 function tokenFrom(value){const raw=String(value).trim().replace(/^#room=/i,'').replace(/[\s-]/g,'').toUpperCase();return /^(?:[A-Z2-9]{5}|[A-Z2-9]{12})$/.test(raw)?raw:'';}
 function joinDialog(token=''){showModal('<button data-close class="close subtle">✕</button><h2>Join a coding room</h2><p>Enter your teacher’s room code to open the same project.</p><label>Your display name</label><input id="joinName" maxlength="40" placeholder="Student"><label>Room code</label><input id="joinLink" placeholder="A7K9M" maxlength="16" autocapitalize="characters" autocomplete="off"><div class="actions"><button class="primary" id="joinNow">Join room</button></div>');$('joinName').value=name==='Partner'?'Student':name;$('joinLink').value=token?displayRoomCode(token):'';$('joinNow').onclick=async()=>{name=$('joinName').value.trim()||'Student';storage.set('pylive-name',name);$('joinNow').disabled=true;const ok=await enterRoom(tokenFrom($('joinLink').value),null,true);if(!ok&&$('joinNow'))$('joinNow').disabled=false;};}
 $('joinBtn').onclick=()=>joinDialog();
-$('leaveBtn').onclick=async()=>{if(deleteInFlight){toast('Wait for file deletion to finish.',true);return;}if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size&&connected){toast('Wait for changes to sync or download a backup before leaving.',true);return;}if(dirty.size&&!connected&&!confirm('Unsynced edits are saved locally. Download a backup before leaving if the room has expired. Leave this room?'))return;saveLocal();roomEpoch++;stopRoomTransport(room);room='';resetTerminalForRoom();resetSharedPreview();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname);await loadSolo();renderConnection();toast('Left coding room');};
+$('leaveBtn').onclick=async()=>{if(deleteInFlight){toast('Wait for file deletion to finish.',true);return;}if(localRoomRunning()||terminalStarting){toast('Stop the shared program before leaving.',true);return;}if(localTerminal){toast('Wait for the shared terminal to finish syncing.',true);return;}if(conflict){toast('Resolve the overlapping edit first.',true);return;}if(dirty.size&&connected){toast('Wait for changes to sync or download a backup before leaving.',true);return;}if(dirty.size&&!connected&&!confirm('Unsynced edits are saved locally. Download a backup before leaving if the room has expired. Leave this room?'))return;saveLocal();clearRoomSession(room);roomEpoch++;stopRoomTransport(room);room='';resetTerminalForRoom();resetSharedPreview();connected=false;partner=null;follow=false;clearTimeout(timer);history.replaceState(null,'',location.pathname+location.search);await loadSolo();renderConnection();toast('Left coding room');};
 $('followBtn').onclick=()=>{follow=!follow;if(follow&&partner?.active_file&&Object.hasOwn(files,partner.active_file))selectFile(partner.active_file);renderConnection();};
 function download(filename,content,mime='text/plain;charset=utf-8'){const blob=content instanceof Blob?content:new Blob([isBinary(content)?assetBytes(content):content],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('downloadBtn').onclick=()=>{if(active)download(active.split('/').pop(),files[active]||'',assetMime(active));};
@@ -836,7 +861,20 @@ async function loadSolo(){
  files=solo.files;baselines={};revisions={};dirty=new Set();deletedFiles=new Set();
  selectFile(Object.hasOwn(files,solo.active)?solo.active:Object.keys(files)[0]);
 }
-(async()=>{try{await loadSolo();renderConnection();const token=tokenFrom(location.hash);if(token)joinDialog(token);}catch(e){toast(e.message||'Unable to initialize workspace',true);}})();
+(async()=>{try{
+ const token=tokenFrom(location.hash),saved=readRoomSession();
+ if(saved&&tokenFrom(saved.token)&&resumeRoom(saved))return;
+ // Recover a refresh from older versions or a browser with unavailable session storage.
+ // A fresh invitation still asks for a display name; cached files alone never auto-join on normal navigation.
+ const reload=performance.getEntriesByType?.('navigation')?.[0]?.type==='reload';
+ if(token&&reload){
+  const prior=parse(storage.get('pylive-resume-'+token),null);
+  if(prior&&tokenFrom(prior.token)===token&&resumeRoom(prior))return;
+  const cached=parse(storage.get('pylive-'+token),null);
+  if(cached?.files&&resumeRoom({token,name}))return;
+ }
+ await loadSolo();renderConnection();if(token)joinDialog(token);
+}catch(e){toast(e.message||'Unable to initialize workspace',true);}})();
 </script></body></html>
 
 
