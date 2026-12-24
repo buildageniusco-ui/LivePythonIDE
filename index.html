@@ -20,6 +20,30 @@ button.variable-value:hover{text-decoration:underline}
 .variable-detail{max-height:58vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font:13px/1.55 var(--mono)}
 .variables-empty{padding:22px 12px;color:var(--muted);font-size:13px;text-align:center}
 @media(max-width:720px){.console-head #variableBtn{font-size:11px;padding:5px 6px}.variables-table td,.variables-table th{padding:7px 6px}}
+/* Resizable Python learning panel above the terminal. Web preview keeps the full output area. */
+.console{--inspector-share:50%}
+.inspector{flex:0 0 calc(var(--inspector-share) - 4px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--border)}
+.inspector-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-bottom:1px solid var(--border);background:var(--panel);flex-shrink:0;flex-wrap:wrap}
+.inspector-head button{font-size:12px;padding:6px 9px;gap:6px}
+.inspector-head button.selected{color:var(--green);border-color:#458673;background:#1f3c41}
+.inspector-resizer{height:8px;flex:0 0 8px;display:grid;place-items:center;cursor:row-resize;touch-action:none;background:var(--panel2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.inspector-resizer span{width:36px;height:2px;border-radius:3px;background:var(--muted);opacity:.65}
+.inspector-resizer:hover,.inspector-resizer:focus-visible{background:#386575;outline:none}
+.console-lower{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.console-lower .console-head,.console-lower .console-input,.console-lower .console-foot,.console-lower .queue{flex-shrink:0}
+.task-panel{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.task-gate{padding:12px;overflow:auto;font-size:13px;color:var(--muted)}
+.task-gate p{margin:0 0 10px;line-height:1.5}.task-gate label{display:block;font-size:12px;margin-bottom:5px;color:var(--text)}
+.task-unlock-row{display:flex;align-items:center;gap:7px}.task-unlock-row input{flex:1;min-width:0;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--panel)}
+.task-unlock-row button{padding:8px 10px}.task-status{margin-top:8px!important;color:var(--yellow)}
+.task-content{flex:1;min-height:0;display:flex;flex-direction:column}
+.task-select-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--border);font-size:12px;flex-shrink:0}
+.task-select-row label{color:var(--muted);white-space:nowrap}.task-select-row select{flex:1;min-width:0;width:0;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:12px}
+.task-brief{min-height:0;flex:1;overflow:auto;padding:10px 13px;font-size:13px;line-height:1.6}
+.task-brief h3{margin:0 0 6px;font-size:15px;color:var(--green)}.task-brief p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-brief ol{margin:6px 0 12px;padding-left:20px}.task-brief li{margin-bottom:4px}.task-brief li::marker{color:var(--green);font-weight:650}
+.task-example{background:var(--panel2);border:1px solid var(--border);padding:8px 10px;border-radius:7px}.task-example strong{color:var(--blue);font-size:12px}.task-example p{margin:3px 0 0}
+@media(max-width:720px){.inspector-head{padding:4px 7px}.inspector-head button{font-size:11px;padding:4px 6px}.inspector-resizer{height:10px;flex-basis:10px}.task-select-row{padding:5px 7px}.task-brief{padding:7px 9px}.console-lower .console-head{gap:4px}}
 </style><script src="./coi-sw.js"></script></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div><strong>Python Live</strong><small>Build A Genius</small></div></div><div class="room"><span class="roomstatus" id="roomStatus"><span class="dot"></span><span>Solo workspace</span></span><button id="roomBtn" class="primary">Create room</button><button id="joinBtn">Join</button><button id="shareBtn" hidden>Room code</button><button class="subtle" id="leaveBtn" hidden>Leave</button></div></header>
 <nav class="toolbar" aria-label="Editor tools"><button id="filesBtn" class="mobile-files">☰ Files</button><button id="runBtn" class="primary run" disabled>▶ Run</button><button id="stopBtn" class="danger" disabled>■ Stop</button><span class="separator"></span><button id="newBtn">＋ New file</button><button id="uploadBtn">Open files</button><input id="fileInput" type="file" multiple><button id="downloadBtn" disabled>↓ Download file</button><button id="deleteBtn" class="danger" disabled>Delete file</button><button class="download-full" id="zipBtn" disabled>↓ Project ZIP</button><span class="history-controls"><button id="undoBtn" class="icon-action" aria-label="Undo" title="Undo (Ctrl/⌘+Z)" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg></button><button id="redoBtn" class="icon-action" aria-label="Redo" title="Redo (Ctrl/⌘+Shift+Z)" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h2"/></svg></button></span><span class="spacer"></span><span class="font-control"><button id="fontDown" aria-label="Smaller editor text">A−</button><button id="fontUp" aria-label="Larger editor text">A+</button></span><button id="helpBtn" class="subtle desktop-info">? Help</button></nav>
@@ -29,7 +53,10 @@ button.variable-value:hover{text-decoration:underline}
 <section class="editor-pane"><div class="tabs"><div class="tab" id="activeTab">No file open</div><span class="tip" id="editTip">Edits saved on this device</span></div><div class="editor-stage" id="editorStage"><div class="lines" id="lines" aria-hidden="true">1</div><div class="code-area"><pre class="highlight" id="highlight" aria-hidden="true"></pre><textarea aria-label="Code editor" id="editor" disabled spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" inputmode="text"></textarea><div class="editor-empty" id="editorEmpty"><div><h2>No file open</h2><p>Open or create a Python, HTML, CSS or JavaScript file.</p><div class="empty-actions"><button class="primary" id="emptyOpen">Open files</button><button id="emptyNew">New file</button></div></div></div></div></div>
 <div class="touchkeys" aria-label="Coding keyboard shortcuts"><button data-insert="    ">Indent</button><button data-insert=":">:</button><button data-insert="&lt;">&lt;</button><button data-insert="&gt;">&gt;</button><button data-insert="/">/</button><button data-insert=";">;</button><button data-insert="(">(</button><button data-insert=")">)</button><button data-insert="&quot;">"</button><button data-insert="'">'</button><button data-insert="[">[</button><button data-insert="]">]</button><button data-insert="{">{</button><button data-insert="}">}</button><button data-insert="_">_</button><button data-insert="=">=</button><button data-insert="#">#</button><button data-insert="\">\</button></div><div class="editor-foot"><span id="position">Line 1, Col 1</span><span id="fileInfo">Python · UTF-8</span></div></section>
 <div class="resizer" id="resize" role="separator" aria-label="Resize console"></div>
-<section class="console" id="consolePanel"><div class="console-head"><strong id="consoleTitle">Terminal</strong><button id="terminalBtn" class="subtle">Terminal</button><button id="guiBtn" class="subtle" hidden>GUI</button><button id="webBtn" class="subtle" hidden>Web preview</button><button id="variableBtn" class="subtle">Variable Explorer</button><button id="clearBtn" class="subtle">Clear</button></div><div class="console-output" id="output" role="log" aria-live="polite"><span class="sys">Python output appears here. Select a .py file and press Run.</span></div><div id="gui" class="gui"></div><section class="web-panel" id="webPanel" hidden aria-label="Web page preview"><div class="web-options"><label><input type="checkbox" id="webAuto"> Auto refresh</label><span class="preview-tools"><span id="webStatus" role="status">Ready</span><button id="openWebTab" class="preview-open" title="Open current HTML preview in a new tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 14v5H5V5h5"/></svg><span>Open in new tab</span></button></span></div><iframe id="webFrame" title="Rendered HTML project" credentialless sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe><details class="web-logs" id="webLogsPanel"><summary>JavaScript console <span id="webLogCount"></span></summary><pre id="webLogs" role="log"></pre></details></section><section class="variables-panel" id="variablesPanel" hidden aria-label="Python variable explorer"><div class="variables-info" id="variablesInfo">Run a Python file to inspect its variables.</div><div class="variables-scroll"><table class="variables-table" aria-label="Python variables"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Value</th></tr></thead><tbody id="variablesRows"></tbody></table><div class="variables-empty" id="variablesEmpty">No variables yet.</div></div></section><div class="console-input" id="inputBar"><span style="color:var(--green);font-weight:700">&gt;</span><input id="consoleInput" placeholder="Waiting for a program…" aria-label="Python input" disabled><button id="sendInput" class="primary" disabled>Send</button></div><details class="queue" id="queueBox" hidden><summary>Pre-enter input lines (compatibility mode)</summary><textarea id="inputQueue" placeholder="hello&#10;bye"></textarea></details><div class="console-foot" id="terminalFoot"><span id="runStatus">Ready to run</span><span id="terminalScope">Python 3 · browser</span></div></section>
+<section class="console" id="consolePanel"><section class="inspector" id="inspector" aria-label="Python learning panel"><div class="inspector-head"><button id="variableBtn" class="subtle selected" aria-pressed="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>Variable Explorer</button><button id="taskBtn" class="subtle" aria-pressed="false"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="m8 13 2 2 5-5"/></svg>Taskbar</button></div><section class="variables-panel" id="variablesPanel" aria-label="Python variable explorer"><div class="variables-info" id="variablesInfo">Run a Python file to inspect its variables.</div><div class="variables-scroll"><table class="variables-table" aria-label="Python variables"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Value</th></tr></thead><tbody id="variablesRows"></tbody></table><div class="variables-empty" id="variablesEmpty">No variables yet.</div></div></section><section class="task-panel" id="taskPanel" hidden aria-label="Python task questions">
+<form class="task-gate" id="taskUnlockForm"><p>Enter the Genius Python IDE Taskbar passcode to access the task questions.</p><label for="taskPasscode">Passcode</label><div class="task-unlock-row"><input id="taskPasscode" type="password" autocomplete="off" required><button id="taskUnlockButton" class="primary" type="submit">Unlock</button></div><p id="taskStatus" role="status" class="task-status"></p></form>
+<div class="task-content" id="taskContent" hidden><div class="task-select-row"><label for="taskSelect">Choose a task</label><select id="taskSelect" aria-label="Choose a task"></select></div><div class="task-brief" id="taskBrief"><h3 id="taskTitle"></h3><p id="taskGoal"></p><ol id="taskSteps"></ol><div class="task-example" id="taskExampleBox"><strong>Try it</strong><p id="taskExample"></p></div></div></div>
+</section></section><div id="inspectorResize" class="inspector-resizer" role="separator" aria-label="Resize Variable Explorer and terminal" aria-orientation="horizontal" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50" tabindex="0"><span></span></div><div class="console-lower" id="consoleLower"><div class="console-head"><strong id="consoleTitle">Terminal</strong><button id="terminalBtn" class="subtle">Terminal</button><button id="guiBtn" class="subtle" hidden>GUI</button><button id="webBtn" class="subtle" hidden>Web preview</button><button id="clearBtn" class="subtle">Clear</button></div><div class="console-output" id="output" role="log" aria-live="polite"><span class="sys">Python output appears here. Select a .py file and press Run.</span></div><div id="gui" class="gui"></div><section class="web-panel" id="webPanel" hidden aria-label="Web page preview"><div class="web-options"><label><input type="checkbox" id="webAuto"> Auto refresh</label><span class="preview-tools"><span id="webStatus" role="status">Ready</span><button id="openWebTab" class="preview-open" title="Open current HTML preview in a new tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 14v5H5V5h5"/></svg><span>Open in new tab</span></button></span></div><iframe id="webFrame" title="Rendered HTML project" credentialless sandbox="allow-scripts" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe><details class="web-logs" id="webLogsPanel"><summary>JavaScript console <span id="webLogCount"></span></summary><pre id="webLogs" role="log"></pre></details></section><div class="console-input" id="inputBar"><span style="color:var(--green);font-weight:700">&gt;</span><input id="consoleInput" placeholder="Waiting for a program…" aria-label="Python input" disabled><button id="sendInput" class="primary" disabled>Send</button></div><details class="queue" id="queueBox" hidden><summary>Pre-enter input lines (compatibility mode)</summary><textarea id="inputQueue" placeholder="hello&#10;bye"></textarea></details><div class="console-foot" id="terminalFoot"><span id="runStatus">Ready to run</span><span id="terminalScope">Python 3 · browser</span></div></div></section>
 </main><footer class="foot"><span id="connection"><span class="dot"></span> Local workspace</span><span id="partner" class="partner"></span><button class="subtle" id="followBtn" hidden>Follow partner</button><span class="spacer"></span><span class="hiddenmobile">Ctrl/⌘ + Enter to run</span><span id="savedStatus">Saved locally</span></footer></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast" role="status"></div>
 <script>
@@ -102,7 +129,7 @@ function updateWebControls(){
  $('webBtn').hidden=!pages.length;$('guiBtn').hidden=!guiActive;$('terminalBtn').hidden=false;
  $('webBtn').classList.toggle('selected',webMode==='web');
  $('terminalBtn').classList.toggle('selected',webMode==='terminal');
- $('guiBtn').classList.toggle('selected',webMode==='gui');$('variableBtn').classList.toggle('selected',webMode==='variables');
+ $('guiBtn').classList.toggle('selected',webMode==='gui');
  $('mobileOutput').textContent='Output';
  if(!room&&webPath&&!Object.hasOwn(files,webPath)){resetWeb();if(webMode==='web')showTerminal();}
 }
@@ -116,7 +143,7 @@ function resetWeb(){
 }
 function showWeb(){
  if(!webPath)return;
- webMode='web';$('variablesPanel').hidden=true;$('workspace').dataset.preview='web';$('consoleTitle').textContent='Web preview';
+ webMode='web';$('inspector').hidden=true;$('inspectorResize').hidden=true;$('workspace').dataset.preview='web';$('consoleTitle').textContent='Web preview';
  output.style.display='none';$('gui').classList.remove('show');$('inputBar').hidden=true;$('queueBox').hidden=true;$('terminalFoot').hidden=true;$('clearBtn').hidden=true;$('webPanel').hidden=false;
  refreshRunControls();if(innerWidth<=720)setView('output');
  if(webFrameSource&&(webFramePending||webLayoutFailed)){webFrameAttempt=0;mountWebFrame();}
@@ -674,8 +701,8 @@ function applyTerminal(t,force=false){
 }
 function setRunning(activeRun){runBusy=activeRun;refreshRunControls();}
 function clearGUI(){guiActive=false;guiModel=null;guiElements={};guiSending=false;guiSoloBusy=false;$('gui').textContent='';$('gui').classList.remove('show');if(webMode==='gui'||webMode==='terminal')showTerminal();else updateWebControls();}
-function showTerminal(){webMode='terminal';$('variablesPanel').hidden=true;$('workspace').dataset.preview='terminal';$('webPanel').hidden=true;$('terminalFoot').hidden=false;$('clearBtn').hidden=false;$('gui').classList.remove('show');output.style.display='';$('inputBar').hidden=false;$('queueBox').hidden=iso;$('consoleTitle').textContent=room?'Shared terminal':'Terminal';refreshRunControls();}
-function showGUI(){if(!guiActive)return;webMode='gui';$('variablesPanel').hidden=true;$('workspace').dataset.preview='gui';$('webPanel').hidden=true;$('terminalFoot').hidden=false;$('clearBtn').hidden=false;output.style.display='none';$('gui').classList.add('show');$('inputBar').hidden=true;$('queueBox').hidden=true;$('consoleTitle').textContent=room?'Shared GUI preview':'GUI preview';refreshRunControls();}
+function showTerminal(){webMode='terminal';$('inspector').hidden=false;$('inspectorResize').hidden=false;$('workspace').dataset.preview='terminal';$('webPanel').hidden=true;$('terminalFoot').hidden=false;$('clearBtn').hidden=false;$('gui').classList.remove('show');output.style.display='';$('inputBar').hidden=false;$('queueBox').hidden=iso;$('consoleTitle').textContent=room?'Shared terminal':'Terminal';refreshRunControls();}
+function showGUI(){if(!guiActive)return;webMode='gui';$('inspector').hidden=false;$('inspectorResize').hidden=false;$('workspace').dataset.preview='gui';$('webPanel').hidden=true;$('terminalFoot').hidden=false;$('clearBtn').hidden=false;output.style.display='none';$('gui').classList.add('show');$('inputBar').hidden=true;$('queueBox').hidden=true;$('consoleTitle').textContent=room?'Shared GUI preview':'GUI preview';refreshRunControls();}
 $('terminalBtn').onclick=showTerminal;$('guiBtn').onclick=showGUI;
 let variableSnapshot=null,variablePath='',variableStatus='Run a Python file to inspect its variables.';
 function setVariables(snapshot,path='',status=''){
@@ -702,10 +729,70 @@ function showVariable(v){
  showModal('<button data-close class="close subtle" aria-label="Close">✕</button><h2 id="variableName"></h2><p id="variableType"></p><pre class="variable-detail" id="variableDetail" tabindex="0"></pre><p class="help" id="variableLimit" hidden>Value shortened to keep the explorer responsive.</p><div class="actions"><button id="variableClose">Close</button></div>');
  $('variableName').textContent=v.name;$('variableType').textContent='Type: '+v.type;$('variableDetail').textContent=v.value;$('variableLimit').hidden=!v.truncated;$('variableClose').onclick=closeModal;$('variableClose').focus();
 }
-function showVariables(){
- webMode='variables';$('workspace').dataset.preview='variables';$('webPanel').hidden=true;$('variablesPanel').hidden=false;$('terminalFoot').hidden=true;$('clearBtn').hidden=true;$('gui').classList.remove('show');output.style.display='none';$('inputBar').hidden=true;$('queueBox').hidden=true;$('consoleTitle').textContent='Variable Explorer';renderVariables();refreshRunControls();if(innerWidth<=720)setView('output');
+// Upper panel selection is independent of the lower terminal/GUI mode.
+let inspectorMode='variables',inspectorRatio=Number(storage.get('pylive-inspector-ratio'))||50;
+function setInspectorRatio(value,remember=false){
+ const bar=$('inspectorResize'),height=$('consolePanel').getBoundingClientRect().height;
+ const min=height>300?Math.min(40,100/height*100):15,max=height>300?Math.max(60,100-140/height*100):85;
+ inspectorRatio=Math.max(min,Math.min(max,Number(value)||50));$('consolePanel').style.setProperty('--inspector-share',inspectorRatio+'%');bar.setAttribute('aria-valuenow',String(Math.round(inspectorRatio)));
+ if(remember)storage.set('pylive-inspector-ratio',String(inspectorRatio));
 }
-$('variableBtn').onclick=showVariables;
+setInspectorRatio(inspectorRatio);
+$('inspectorResize').addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;e.preventDefault();const bar=$('inspectorResize');bar.setPointerCapture(e.pointerId);
+ const move=ev=>{const bounds=$('consolePanel').getBoundingClientRect();if(bounds.height>0)setInspectorRatio((ev.clientY-bounds.top)/bounds.height*100);};
+ const end=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',end);bar.removeEventListener('pointercancel',end);storage.set('pylive-inspector-ratio',String(inspectorRatio));};
+ bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+});
+$('inspectorResize').addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();setInspectorRatio(e.key==='Home'?15:e.key==='End'?85:inspectorRatio+(e.key==='ArrowUp'?-5:5),true);});
+$('inspectorResize').ondblclick=()=>setInspectorRatio(50,true);
+function showInspector(mode){
+ inspectorMode=mode;
+ $('variablesPanel').hidden=mode!=='variables';$('taskPanel').hidden=mode!=='tasks';
+ for(const [id,selected] of [['variableBtn',mode==='variables'],['taskBtn',mode==='tasks']]){$(id).classList.toggle('selected',selected);$(id).setAttribute('aria-pressed',String(selected));}
+ if(mode==='variables')renderVariables();else restoreTaskbar();
+}
+$('variableBtn').onclick=()=>showInspector('variables');$('taskBtn').onclick=()=>showInspector('tasks');
+// Use the existing Genius Python IDE API and passcode. Do not publish the protected task bank.
+const taskEndpoint='https://asia-southeast1-genius-hub-test.cloudfunctions.net/geniusPythonTaskbar',taskSessionKey='genius-python-ide/taskbar-session';
+let taskToken=null,taskBusy=false,taskList=[];
+try{taskToken=sessionStorage.getItem(taskSessionKey);}catch{}
+function saveTaskToken(value){taskToken=value;try{if(value)sessionStorage.setItem(taskSessionKey,value);else sessionStorage.removeItem(taskSessionKey);}catch{}}
+async function taskRequest(action,values={}){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+ try{
+  const response=await fetch(taskEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token:taskToken,...values}),cache:'no-store',signal:ctrl.signal});
+  const data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.error||'Taskbar could not connect. Try again.');error.status=response.status;throw error;}return data;
+ }finally{clearTimeout(timer);}
+}
+function displayTask(){
+ const task=taskList.find(item=>item.id===$('taskSelect').value);
+ $('taskTitle').textContent=task?.title||'';$('taskGoal').textContent=task?.goal||'';
+ $('taskSteps').replaceChildren(...(task?.steps||[]).map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
+ $('taskExample').textContent=task?.example||'';$('taskExampleBox').hidden=!task?.example;$('taskBrief').scrollTop=0;
+}
+function displayTasks(tasks){
+ if(!Array.isArray(tasks)||!tasks.length)throw Error('No tasks were returned. Try again.');
+ taskList=tasks.filter(t=>t&&typeof t.id==='string'&&typeof t.title==='string'&&Array.isArray(t.steps));if(!taskList.length)throw Error('No valid tasks were returned.');
+ const select=$('taskSelect'),previous=select.value;
+ select.replaceChildren(...taskList.map(t=>new Option(t.id+' · '+t.title,t.id)));if(taskList.some(t=>t.id===previous))select.value=previous;
+ $('taskUnlockForm').hidden=true;$('taskContent').hidden=false;$('taskStatus').textContent='';displayTask();
+}
+function setTaskBusy(busy,message=''){taskBusy=busy;$('taskUnlockButton').disabled=busy;$('taskPasscode').disabled=busy;$('taskStatus').textContent=message;}
+async function restoreTaskbar(){
+ if(taskBusy||taskList.length||!taskToken)return;
+ setTaskBusy(true,'Checking your session…');
+ try{displayTasks((await taskRequest('tasks')).tasks);}
+ catch(e){if(e.status===401)saveTaskToken(null);$('taskStatus').textContent=e.status===401?'Enter the passcode to open Taskbar.':e.name==='AbortError'?'Taskbar connection timed out. Try again.':e.message||'Taskbar could not connect.';}
+ finally{taskBusy=false;$('taskUnlockButton').disabled=false;$('taskPasscode').disabled=false;}
+}
+$('taskUnlockForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(taskBusy)return;const passcode=$('taskPasscode').value;$('taskPasscode').value='';setTaskBusy(true,'Checking passcode…');
+ try{const result=await taskRequest('unlock',{passcode});saveTaskToken(result.token);displayTasks(result.tasks);}
+ catch(e){$('taskStatus').textContent=e.name==='AbortError'?'Taskbar connection timed out. Try again.':e.message||'Taskbar could not connect. Try again.';}
+ finally{taskBusy=false;$('taskUnlockButton').disabled=false;$('taskPasscode').disabled=false;if(inspectorMode==='tasks'&&!$('taskUnlockForm').hidden)$('taskPasscode').focus();}
+});
+$('taskSelect').onchange=displayTask;
 function refreshGUIControls(){
  if(!guiModel)return;
  const canAct=room?sharedTerminal?.phase==='gui'&&!sharedTerminal.stop_requested&&!sharedTerminal.gui_event&&!guiSending&&(!localTerminal||localTerminal.phase==='gui'):!runBusy&&!guiSoloBusy;
@@ -796,7 +883,7 @@ function spawnWorker(){
   else if(m.type==='input'){
    if(localTerminal){localTerminal.prompt++;setLocalTerminal('waiting','Waiting for input');inputEnabled(false,false);}
    else{inputEnabled(true);$('runStatus').textContent='Waiting for input';}
-   if(guiActive||webMode==='variables')showTerminal();
+   if(guiActive||webMode==='web')showTerminal();
    if(innerWidth<=720&&$('workspace').dataset.view==='code')setView('split');
   }else if(m.type==='done'){
    inputEnabled(false);if(m.error){clearGUI();if(!variableSnapshot)setVariables(null,active,'No variable snapshot was available for this run.');}setRunning(false);setLocalTerminal(m.error?'error':guiActive?'gui':'finished',m.error?'Python error':guiActive?'GUI active':'Finished');
